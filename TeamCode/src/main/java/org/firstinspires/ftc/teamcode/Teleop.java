@@ -180,12 +180,17 @@ public class Teleop extends LinearOpMode {
                     intakeHelperRight.setPower(kIntakeIdlePower);
                     intakeHelperLeft.setPower(kIntakeIdlePower);
                     break;
-            }
+            } 
 
-            // Update other subsystems
             flywheel.setVelocity(flywheelTargetVelocity);
             transfer.setPower(-1.0);
-            mecanumDrive.driveFieldCentric(imu);
+
+            // Field centric drive
+            mecanumDrive.driveFieldCentric(imu,
+                    MecanumDrive.driveFieldCentric(
+                            gamepad1.rightBumper,
+                            kSlowMode,
+                            kDefaultSpeed));
 
             // -- TELEMETRY --
 

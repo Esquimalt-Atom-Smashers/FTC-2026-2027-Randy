@@ -32,13 +32,19 @@ public class MecanumDrive {
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
+    public static double calculateSpeedMultiplier(boolean slowMode, double slowModeSpeed, double defaultSpeed) {
+        return slowModeSpeed ? slowModeSpeed : defaultSpeed;
+    }
+
     public void driveFieldCentric(IMU imu) {
+        driveFieldCentric(imu, 1.0);
+    }
+
+    public void driveFieldCentric(IMU imu, double speed) {
         double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
         double y = -gamepad1.left_stick_y;
         double x = gamepad1.left_stick_x;
         double rx = gamepad1.right_stick_x;
-
-        double speed = gamepad1.right_bumper ? kSlowMode : kDefaultSpeed; // slow mode
 
         if (gamepad1.options || gamepad1.back) {
             imu.resetYaw();
