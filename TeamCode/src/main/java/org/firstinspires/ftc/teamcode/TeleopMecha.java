@@ -40,6 +40,15 @@ public class TeleopMecha extends LinearOpMode {
 
         boolean isIntaking = false;
         boolean isOutaking = false;
+
+        enum IntakeStates {
+            IDLE,
+            INTAKING,
+            OUTTAKING
+        }
+
+        IntakeStates intakeState = IntakeStates.IDLE;
+
         double flywheelTargetVelocity = 1570.0;
         final double flywheelRPMTolerance = 200.0;
         final double slowMode = 0.4;
@@ -56,8 +65,6 @@ public class TeleopMecha extends LinearOpMode {
         boolean prevDpadUp = false;
         boolean prevDpadDown = false;
 
-
-
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -73,44 +80,63 @@ public class TeleopMecha extends LinearOpMode {
         if (isStopRequested()) return;
 
         while (opModeIsActive()) {
-            // Field Centric Code
-            double y  = -gamepad1.left_stick_y;
-            double x  =  gamepad1.left_stick_x;
-            double rx =  gamepad1.right_stick_x;
-
-            double speed = gamepad1.right_bumper ? 0.4 : 1.0; // slow mode
-            if (gamepad1.options || gamepad1.back) {
-                imu.resetYaw();
-            }
-
-            double botHeading = GetIMUHeadingRadians(imu);
-
-            // Rotate the translation vector by -heading
-            double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
-            double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
-
-            rotX *= 1.1; // counteract imperfect strafing
-
-            // Normalize so no wheel exceeds 1.0 and ratios are preserved
-            double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
-            double frontLeftPower = (rotY + rotX + rx) / denominator;
-            double backLeftPower = (rotY - rotX + rx) / denominator;
-            double frontRightPower = (rotY - rotX - rx) / denominator;
-            double backRightPower = (rotY + rotX - rx) / denominator;
-
-            frontLeftMotor.setPower(frontLeftPower * speed);
-            backLeftMotor.setPower(backLeftPower * speed);
-            frontRightMotor.setPower(frontRightPower * speed);
-            backRightMotor.setPower(backRightPower * speed);
-
-
+            FieldCentricDrive();
 
             // Mechanisms
-            transfer.setPower(-1.0);
 
+
+            ControllerInput();
+
+            UpdateSubsystems();
+
+            //if the x button is pressed, use the up and down arrows on the dpad to change the shooterP values by the increment
+            //if the y button is pressed, use the up and down arrows on the dpad to change the shooterD values by the increment
+            //if the b button is pressed, use the up and down arrows on the dpad to change the shooterF values by the increment
+            //if the left bumper button is pressed, use the up and down arrows on the dpad to change the increment value by an order of magnitude
+
+            OutputTelemetry();
+
+            telemetry.update();
+        }
+
+        private void OutputTelemetry() {
+            telemetry.addData("yaw", botHeading);
+            telemetry.addData("RPM",shooter.getVelocity());
+            telemetry.addData("Target RPM",flywheelTargetVelocity);
+            //telemetry.addData("BlockerPos", blocker.getPosition());
+            telemetry.addData("shooterP x ", shooterP);
+            telemetry.addData("shooterD y ",shooterD);
+            telemetry.addData("shooterF b ", shooterF);
+            telemetry.addData("increment LB ", increment);
+        }
+
+
+
+        private void UpdateSubsystems() {
+            switch (intakeState) {
+                case IDLE:
+                    spinyWheel2.setPower(0.0);
+                    spinyWheel1.setPower(0.0);
+                    intake.setPower(0.0);
+                    break;
+                case INTAKING:                
+                    intake.setPower(-1.0);
+                    spinyWheel2.setPower(1.0);
+                    spinyWheel1.setPower(-1.0);
+                    break;
+                case OUTTAKING:
+                    intake.setPower(1.0);
+                    spinyWheel2.setPower(-1.0);
+                    spinyWheel1.setPower(1.0);
+                    break;
+            }
+            
             shooter.setVelocity(flywheelTargetVelocity);
+            transfer.setPower(-1.0);
+        }
 
-//            if(gamepad1.xWasPressed())
+        private void ControllerInput() {
+            //            if(gamepad1.xWasPressed())
 //            {
 //                blocked =!blocked;
 //            }
@@ -121,24 +147,22 @@ public class TeleopMecha extends LinearOpMode {
 //                blocker.setPosition(openBlocker);
 //            }
 
-
-
             if(gamepad1.back) {
                 blocker.setPosition(openBlocker);
                 intake.setPower(-0.5);
                 transfer.setPower(1.0);
                 kicker.setPower(1.0);
             } else {
-                if (gamepad1.right_trigger >= 0.5) {
-                    isOutaking = true;
+                if (gamepad1.right_trigger >= kTriggerThreshold) {
+                    intakeState = IntakeStates.OUTTAKING;
                 } else {
-                    isOutaking = false;
+                    intakeState = IntakeStates.IDLE;
                 }
 
-                if (gamepad1.left_trigger >= 0.5) {
-                    isIntaking = true;
+                if (gamepad1.left_trigger >= kTriggerThreshold) {
+                    intakeState = IntakeStates.INTAKING;
                 } else {
-                    isIntaking = false;
+                    intakeState = IntakeStates.IDLE;
                 }
 
                 if(gamepad1.b)
@@ -159,6 +183,7 @@ public class TeleopMecha extends LinearOpMode {
                         kicker.setPower(0.0);
                     }
                 }
+
                 // Detect single button presses (rising edge) for D-pad Up and Down
 //                boolean dpadUpPressed = gamepad1.dpad_up && !prevDpadUp;
 //                boolean dpadDownPressed = gamepad1.dpad_down && !prevDpadDown;
@@ -201,38 +226,38 @@ public class TeleopMecha extends LinearOpMode {
 //                    }
 //                    shooter.setVelocityPIDFCoefficients(shooterP, 0, shooterD, shooterF);
 //                }
+        }
+        
+        private void FieldCentricDrive() {
+            // Field Centric Code
+            double y  = -gamepad1.left_stick_y;
+            double x  =  gamepad1.left_stick_x;
+            double rx =  gamepad1.right_stick_x;
 
-                if (isOutaking) {
-                    intake.setPower(1.0);
-                    spinyWheel2.setPower(-1.0);
-                    spinyWheel1.setPower(1.0);
-                } else if (isIntaking) {
-                    intake.setPower(-1.0);
-                    spinyWheel2.setPower(1.0);
-                    spinyWheel1.setPower(-1.0);
-                } else {
-                    spinyWheel2.setPower(0.0);
-                    spinyWheel1.setPower(0.0);
-                    intake.setPower(0.0);
-                }
-
+            double speed = gamepad1.right_bumper ? 0.4 : 1.0; // slow mode
+            if (gamepad1.options || gamepad1.back) {
+                imu.resetYaw();
             }
-            //if the x button is pressed, use the up and down arrows on the dpad to change the shooterP values by the increment
-            //if the y button is pressed, use the up and down arrows on the dpad to change the shooterD values by the increment
-            //if the b button is pressed, use the up and down arrows on the dpad to change the shooterF values by the increment
-            //if the left bumper button is pressed, use the up and down arrows on the dpad to change the increment value by an order of magnitude
 
+            double botHeading = GetIMUHeadingRadians(imu);
 
-            telemetry.addData("yaw", botHeading);
-            telemetry.addData("RPM",shooter.getVelocity());
-            telemetry.addData("Target RPM",flywheelTargetVelocity);
-            //telemetry.addData("BlockerPos", blocker.getPosition());
-            telemetry.addData("shooterP x ", shooterP);
-            telemetry.addData("shooterD y ",shooterD);
-            telemetry.addData("shooterF b ", shooterF);
-            telemetry.addData("increment LB ", increment);
+            // Rotate the translation vector by -heading
+            double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
+            double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
 
-            telemetry.update();
+            rotX *= 1.1; // counteract imperfect strafing
+
+            // Normalize so no wheel exceeds 1.0 and ratios are preserved
+            double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
+            double frontLeftPower = (rotY + rotX + rx) / denominator;
+            double backLeftPower = (rotY - rotX + rx) / denominator;
+            double frontRightPower = (rotY - rotX - rx) / denominator;
+            double backRightPower = (rotY + rotX - rx) / denominator;
+
+            frontLeftMotor.setPower(frontLeftPower * speed);
+            backLeftMotor.setPower(backLeftPower * speed);
+            frontRightMotor.setPower(frontRightPower * speed);
+            backRightMotor.setPower(backRightPower * speed);
         }
     }
 

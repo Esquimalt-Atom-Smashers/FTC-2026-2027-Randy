@@ -17,5 +17,8 @@ public final class Constants {
   // Used to change PID
   public final double kPIDIncrement = 0.1;
 
+  // Minimum pressing threshold for controller bumpers and triggers
+  public final double kTriggerThreshold = 0.5;
+
   public final DcMotor.ZeroPowerBehavior kZeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE;
 }
