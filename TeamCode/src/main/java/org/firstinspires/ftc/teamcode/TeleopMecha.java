@@ -27,8 +27,8 @@ public class TeleopMecha extends LinearOpMode {
         DcMotor intake = hardwareMap.dcMotor.get("intake");
         DcMotor transfer = hardwareMap.dcMotor.get("transfer");
         DcMotor kicker = hardwareMap.dcMotor.get("kicker");
-        CRServo spinyWheel1 = hardwareMap.crservo.get(" spinyWheel1");
-        CRServo spinyWheel2 = hardwareMap.crservo.get(" spinyWheel2");
+        CRServo intakeHelperLeft = hardwareMap.crservo.get("intakeHelperLeft");
+        CRServo intakeHelperRight = hardwareMap.crservo.get("intakeHelperRight");
         Servo blocker = hardwareMap.servo.get("blocker");
         
         DcMotorEx shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
@@ -81,22 +81,16 @@ public class TeleopMecha extends LinearOpMode {
 
         while (opModeIsActive()) {
             FieldCentricDrive();
-
-            // Mechanisms
-
-
             ControllerInput();
-
             UpdateSubsystems();
+            OutputTelemetry();
+
+            telemetry.update();
 
             //if the x button is pressed, use the up and down arrows on the dpad to change the shooterP values by the increment
             //if the y button is pressed, use the up and down arrows on the dpad to change the shooterD values by the increment
             //if the b button is pressed, use the up and down arrows on the dpad to change the shooterF values by the increment
             //if the left bumper button is pressed, use the up and down arrows on the dpad to change the increment value by an order of magnitude
-
-            OutputTelemetry();
-
-            telemetry.update();
         }
 
         private void OutputTelemetry() {
@@ -110,27 +104,25 @@ public class TeleopMecha extends LinearOpMode {
             telemetry.addData("increment LB ", increment);
         }
 
-
-
         private void UpdateSubsystems() {
             switch (intakeState) {
                 case IDLE:
-                    spinyWheel2.setPower(0.0);
-                    spinyWheel1.setPower(0.0);
+                    intakeHelperRight.setPower(0.0);
+                    intakeHelperLeft.setPower(0.0);
                     intake.setPower(0.0);
                     break;
                 case INTAKING:                
                     intake.setPower(-1.0);
-                    spinyWheel2.setPower(1.0);
-                    spinyWheel1.setPower(-1.0);
+                    intakeHelperRight.setPower(1.0);
+                    intakeHelperLeft.setPower(-1.0);
                     break;
                 case OUTTAKING:
                     intake.setPower(1.0);
-                    spinyWheel2.setPower(-1.0);
-                    spinyWheel1.setPower(1.0);
+                    intakeHelperRight.setPower(-1.0);
+                    intakeHelperLeft.setPower(1.0);
                     break;
             }
-            
+
             shooter.setVelocity(flywheelTargetVelocity);
             transfer.setPower(-1.0);
         }
@@ -259,9 +251,9 @@ public class TeleopMecha extends LinearOpMode {
             frontRightMotor.setPower(frontRightPower * speed);
             backRightMotor.setPower(backRightPower * speed);
         }
-    }
 
-    private static double GetIMUHeadingRadians(IMU imu) {
-        return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+        double GetIMUHeadingRadians(IMU imu) {
+            return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+        }
     }
 }
