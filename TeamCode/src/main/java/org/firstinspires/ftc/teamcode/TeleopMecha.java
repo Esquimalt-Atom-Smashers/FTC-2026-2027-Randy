@@ -38,9 +38,6 @@ public class TeleopMecha extends LinearOpMode {
         backLeftMotor.setZeroPowerBehavior(kZeroPowerBehaviour);
         backRightMotor.setZeroPowerBehavior(kZeroPowerBehaviour);
 
-        boolean isIntaking = false;
-        boolean isOutaking = false;
-
         enum IntakeStates {
             IDLE,
             INTAKING,
@@ -53,12 +50,7 @@ public class TeleopMecha extends LinearOpMode {
         final double flywheelRPMTolerance = 200.0;
         final double slowMode = 0.4;
         boolean blocked =  true;
-        double openBlocker = 1.0;
         double blockerTimer = 0.0;
-        double closedBlocker = 0.6;
-        double shooterP = 0;
-        double shooterD = 0;
-        double shooterF = 0;
         double increment = 0.1;
 
         // Track previous D-pad states so holding the button doesn't rapidly spam changes
@@ -70,11 +62,11 @@ public class TeleopMecha extends LinearOpMode {
 
         IMU imu = hardwareMap.get(IMU.class, "imu");
 
-        shooter.setVelocityPIDFCoefficients(170,0,0,11.3);
+        shooter.setVelocityPIDFCoefficients(kP, kI, kD, kF);
         imu.initialize(new IMU.Parameters(
-                new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)));
+            new RevHubOrientationOnRobot(
+                RevHubOrientationOnRobot.LogoFacingDirection.UP,
+                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)));
         waitForStart();
 
         if (isStopRequested()) return;
@@ -84,13 +76,6 @@ public class TeleopMecha extends LinearOpMode {
             ControllerInput();
             UpdateSubsystems();
             OutputTelemetry();
-
-            telemetry.update();
-
-            //if the x button is pressed, use the up and down arrows on the dpad to change the shooterP values by the increment
-            //if the y button is pressed, use the up and down arrows on the dpad to change the shooterD values by the increment
-            //if the b button is pressed, use the up and down arrows on the dpad to change the shooterF values by the increment
-            //if the left bumper button is pressed, use the up and down arrows on the dpad to change the increment value by an order of magnitude
         }
 
         private void OutputTelemetry() {
@@ -102,6 +87,8 @@ public class TeleopMecha extends LinearOpMode {
             telemetry.addData("shooterD y ",shooterD);
             telemetry.addData("shooterF b ", shooterF);
             telemetry.addData("increment LB ", increment);
+
+            telemetry.update();
         }
 
         private void UpdateSubsystems() {
