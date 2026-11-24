@@ -47,8 +47,6 @@ public class TeleopMecha extends LinearOpMode {
         IntakeStates intakeState = IntakeStates.IDLE;
 
         double flywheelTargetVelocity = 1570.0;
-        final double flywheelRPMTolerance = 200.0;
-        final double slowMode = 0.4;
         boolean blocked =  true;
         double blockerTimer = 0.0;
         double increment = 0.1;
@@ -126,7 +124,7 @@ public class TeleopMecha extends LinearOpMode {
 //                blocker.setPosition(openBlocker);
 //            }
 
-            if(gamepad1.back) {
+            if (gamepad1.back) {
                 blocker.setPosition(openBlocker);
                 intake.setPower(-0.5);
                 transfer.setPower(1.0);
@@ -144,14 +142,14 @@ public class TeleopMecha extends LinearOpMode {
                     intakeState = IntakeStates.IDLE;
                 }
 
-                if(gamepad1.b)
+                if (gamepad1.b)
                 {
                     kicker.setPower(0.7);
                     blocker.setPosition(1.0);
                 }
 
                 if (gamepad1.a) {
-                    if (Math.abs(shooter.getVelocity() - flywheelTargetVelocity) <= flywheelRPMTolerance) {
+                    if (Math.abs(shooter.getVelocity() - flywheelTargetVelocity) <= kFlywheelRPMTolerance) {
                         kicker.setPower(-0.7);
                         blocker.setPosition(openBlocker);
                         blockerTimer = getRuntime();
@@ -213,7 +211,8 @@ public class TeleopMecha extends LinearOpMode {
             double x  =  gamepad1.left_stick_x;
             double rx =  gamepad1.right_stick_x;
 
-            double speed = gamepad1.right_bumper ? 0.4 : 1.0; // slow mode
+            double speed = gamepad1.right_bumper ? kSlowMode : kDefaultSpeed; // slow mode
+
             if (gamepad1.options || gamepad1.back) {
                 imu.resetYaw();
             }

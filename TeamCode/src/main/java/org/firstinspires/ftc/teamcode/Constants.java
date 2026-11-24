@@ -20,10 +20,15 @@ public final class Constants {
   // What the motor does when recieving no input (Coast or Brake)
   public final DcMotor.ZeroPowerBehavior kZeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE;
 
+  // Minimum pressing threshold for controller bumpers and triggers
+  public final double kTriggerThreshold = 0.5;
+
   // The range within which the flywheel is considered at speed in RPM (+- the value)
   public final double kFlywheelRPMTolerance = 200.0;
         
   // Multiplier applied to speed in slowmode
   public final double kSlowMode = 0.4;
 
+  // Default drive speed
+  public final double kDefaultSpeed = 1.0;
 }
