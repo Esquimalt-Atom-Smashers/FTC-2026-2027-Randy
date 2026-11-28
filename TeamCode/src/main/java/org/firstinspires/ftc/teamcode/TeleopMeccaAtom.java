@@ -140,6 +140,11 @@ public class TeleopMeccaAtom extends LinearOpMode {
                     isIntaking = false;
                 }
 
+                if(gamepad1.b)
+                {
+                    kicker.setPower(0.7);
+                }
+
                 if (gamepad1.a) {
                     if (Math.abs(shooter.getVelocity() - flywheelTargetVelocity) <= flywheelRPMTolerance) {
                         kicker.setPower(-0.7);
