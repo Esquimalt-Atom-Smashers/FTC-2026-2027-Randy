@@ -81,7 +81,7 @@ import com.qualcomm.robotcore.hardware.Servo;
             haltDriveMotors();
             sleep(1000);
             driveForward();
-            sleep(1300);
+            sleep(1400);
             haltDriveMotors();
             sleep(1200);
             goRight();

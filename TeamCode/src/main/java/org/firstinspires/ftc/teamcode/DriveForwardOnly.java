@@ -14,7 +14,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.Servo;
 
 
-@Autonomous(name = "AtomAuto")
+@Autonomous(name = "AtomAutoShoot")
 public class DriveForwardOnly extends LinearOpMode {
 
     DcMotor frontLeftMotor;
@@ -55,7 +55,7 @@ public class DriveForwardOnly extends LinearOpMode {
 
         shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
 
-        shooter.setVelocityPIDFCoefficients(176,0,0,11.1);
+        shooter.setVelocityPIDFCoefficients(170,0,0,11.3);
 
         frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -87,7 +87,7 @@ public class DriveForwardOnly extends LinearOpMode {
         haltDriveMotors();
         sleep(1200);
         reverseOnward();
-        sleep(230);
+        sleep(450);
         haltDriveMotors();
         sleep(1000);
         goRight();
@@ -101,27 +101,7 @@ public class DriveForwardOnly extends LinearOpMode {
 
 
 
-//        driveForward();
-//        sleep(500);
-//        haltDriveMotors();
-//        sleep(500);
-//        turnRight();
-//        haltDriveMotors();
-//        sleep(500);
-//        turnLeft();
-//        haltDriveMotors();
-//        sleep(500);
-//        reverseOnward();
-//        sleep(500);
-//        haltDriveMotors();
-//        sleep(500);
-//        goRight();
-//        sleep(500);
-//        haltDriveMotors();
-//        sleep(500);
-//        goLeft();
-//        sleep(500);
-//        haltDriveMotors();
+
 
 
     }
@@ -192,7 +172,7 @@ public class DriveForwardOnly extends LinearOpMode {
         kicker.setPower(-0.7);
         sleep(1000);
         blocker.setPosition(1.0);
-        transfer.setPower(1.0);
+        transfer.setPower(-1.0);
         sleep(9000);
         kicker.setPower(0.0);
         shooter.setVelocity(0);

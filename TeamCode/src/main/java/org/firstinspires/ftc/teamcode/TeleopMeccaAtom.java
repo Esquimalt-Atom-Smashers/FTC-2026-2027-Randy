@@ -62,7 +62,7 @@ public class TeleopMeccaAtom extends LinearOpMode {
 
         IMU imu = hardwareMap.get(IMU.class, "imu");
 
-        shooter.setVelocityPIDFCoefficients(176,0,0,11.1);
+        shooter.setVelocityPIDFCoefficients(170,0,0,11.3);
         imu.initialize(new IMU.Parameters(
                 new RevHubOrientationOnRobot(
                         RevHubOrientationOnRobot.LogoFacingDirection.UP,
@@ -105,7 +105,7 @@ public class TeleopMeccaAtom extends LinearOpMode {
 
 
             // Mechanisms
-            transfer.setPower(1.0);
+            transfer.setPower(-1.0);
 
             shooter.setVelocity(flywheelTargetVelocity);
 
@@ -125,7 +125,7 @@ public class TeleopMeccaAtom extends LinearOpMode {
             if(gamepad1.back) {
                 blocker.setPosition(openBlocker);
                 intake.setPower(-0.5);
-                transfer.setPower(-1.0);
+                transfer.setPower(1.0);
                 kicker.setPower(1.0);
             } else {
                 if (gamepad1.right_trigger >= 0.5) {
@@ -143,6 +143,7 @@ public class TeleopMeccaAtom extends LinearOpMode {
                 if(gamepad1.b)
                 {
                     kicker.setPower(0.7);
+                    blocker.setPosition(1.0);
                 }
 
                 if (gamepad1.a) {
