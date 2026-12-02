@@ -12,10 +12,11 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.Servo;
+import static org.firstinspires.ftc.teamcode.Constants;
 
 @TeleOp(name = "MECHAATOM")
-public class TeleopMeccaAtom extends LinearOpMode {
-    @Override
+public class TeleopMecha extends LinearOpMode {
+    @Override 
     public void runOpMode() throws InterruptedException {
         // Declare our motors
         // Make sure your ID's match your configuration
@@ -32,10 +33,10 @@ public class TeleopMeccaAtom extends LinearOpMode {
         
         DcMotorEx shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
 
-        frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRightMotor.setZeroPowerBehavior(kZeroPowerBehavior);
+        frontLeftMotor.setZeroPowerBehavior(kZeroPowerBehaviour);
+        backLeftMotor.setZeroPowerBehavior(kZeroPowerBehaviour);
+        backRightMotor.setZeroPowerBehavior(kZeroPowerBehaviour);
 
         boolean isIntaking = false;
         boolean isOutaking = false;
