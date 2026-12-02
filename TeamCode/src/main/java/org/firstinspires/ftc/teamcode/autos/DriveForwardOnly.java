@@ -22,12 +22,7 @@ public class DriveForwardOnly extends LinearOpMode {
     DcMotor frontRightMotor;
     DcMotor backRightMotor;
     DcMotor intake;
-
     DcMotorEx shooter;
-
-
-
-
     DcMotor transfer;
     DcMotor kicker;
     CRServo spinyWheel1;

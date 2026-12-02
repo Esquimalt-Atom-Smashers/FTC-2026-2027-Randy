@@ -17,8 +17,13 @@ public final class Constants {
   // Used to change PID
   public final double kPIDIncrement = 0.1;
 
-  // Minimum pressing threshold for controller bumpers and triggers
-  public final double kTriggerThreshold = 0.5;
-
+  // What the motor does when recieving no input (Coast or Brake)
   public final DcMotor.ZeroPowerBehavior kZeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE;
+
+  // The range within which the flywheel is considered at speed in RPM (+- the value)
+  public final double kFlywheelRPMTolerance = 200.0;
+        
+  // Multiplier applied to speed in slowmode
+  public final double kSlowMode = 0.4;
+
 }
