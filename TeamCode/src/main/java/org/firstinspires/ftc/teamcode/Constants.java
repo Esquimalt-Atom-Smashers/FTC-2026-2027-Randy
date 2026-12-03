@@ -3,12 +3,18 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 public final class Constants {
-  
+
+  enum IntakeStates {
+    IDLE,
+    INTAKING,
+    OUTTAKING
+  }
+
   // Positon of the blocker while open (unknown units)
-  public static final double kOpenBlocker = 1.0;
+  public static final double kBlockerOpen = 1.0;
 
   // Position of the blocker while closed (also unknown)
-  public static final double kClosedBlocker = 0.6;
+  public static final double kBlockerClosed = 0.6;
 
   // Shooter PID values
   public static final double kP = 170;
@@ -19,7 +25,7 @@ public final class Constants {
   // Used to change PID
   public static final double kPIDIncrement = 0.1;
 
-  // What the motor does when recieving no input (Coast or Brake)
+  // What the motor does when receiving no input (Coast or Brake)
   public static final DcMotor.ZeroPowerBehavior kZeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE;
 
   // Minimum pressing threshold for controller bumpers and triggers
