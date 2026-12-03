@@ -15,12 +15,6 @@ public final class Constants {
 
   // Position of the blocker while closed (also unknown)
   public static final double kBlockerClosed = 0.6;
-
-  // Shooter PID values
-  public static final double kP = 170;
-  public static final double kI = 0.0;
-  public static final double kD = 0.0;
-  public static final double kF = 11.3;
   
   // Used to change PID
   public static final double kPIDIncrement = 0.1;

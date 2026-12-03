@@ -33,7 +33,6 @@ public class Teleop extends LinearOpMode {
                 hardwareMap.dcMotor.get("backRightMotor")
         );
 
-
         DcMotor intake = hardwareMap.dcMotor.get("intake");
         CRServo intakeHelperLeft = hardwareMap.crservo.get("intakeHelperLeft");
         CRServo intakeHelperRight = hardwareMap.crservo.get("intakeHelperRight");
@@ -43,10 +42,16 @@ public class Teleop extends LinearOpMode {
         DcMotor kicker = hardwareMap.dcMotor.get("kicker");
         Servo blocker = hardwareMap.servo.get("blocker");
 
-        DcMotorEx shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
-        shooter.setVelocityPIDFCoefficients(kP, kI, kD, kF);
+        DcMotorEx flywheel = (DcMotorEx) hardwareMap.dcMotor.get("flywheel");
 
+        double flywheelP = 170;
+        double flywheelI = 0.0;
+        double flywheelD = 0.0;
+        double flywheelF = 11.3;
         double flywheelTargetVelocity = 1570.0;
+
+        flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
+
         boolean blocked = true;
         double blockerTimer = 0.0;
         double increment = 0.1;
@@ -98,7 +103,7 @@ public class Teleop extends LinearOpMode {
                 }
 
                 if (gamepad1.a) {
-                    if (Math.abs(shooter.getVelocity() - flywheelTargetVelocity) <= kFlywheelRPMTolerance) {
+                    if (Math.abs(flywheel.getVelocity() - flywheelTargetVelocity) <= kFlywheelRPMTolerance) {
                         kicker.setPower(-0.7);
                         blocker.setPosition(kBlockerOpen);
                         blockerTimer = getRuntime();
@@ -128,19 +133,19 @@ public class Teleop extends LinearOpMode {
 
                 // Apply changes only when D-pad Up or Down is newly pressed
                 if (direction != 0) {
-                    // If X is pressed, change shooterP values by the increment
+                    // If X is pressed, change flywheelP values by the increment
                     if (gamepad1.x) {
-                        shooterP += direction * increment;
+                        flywheelP += direction * increment;
                     } else if (gamepad1.right_bumper) {
                         flywheelTargetVelocity += increment * direction;
                     }
-                    // If Y is pressed, change shooterD values by the increment
+                    // If Y is pressed, change flywheelD values by the increment
                     else if (gamepad1.y) {
-                        shooterD += direction * increment;
+                        flywheelD += direction * increment;
                     }
-                    // If B is pressed, change shooterF values by the increment
+                    // If B is pressed, change flywheelF values by the increment
                     else if (gamepad1.b) {
-                        shooterF += direction * increment;
+                        flywheelF += direction * increment;
                     }
                     // If Left Bumper is pressed, change increment by an order of magnitude (x10 or /10)
                     else if (gamepad1.left_bumper) {
@@ -150,7 +155,7 @@ public class Teleop extends LinearOpMode {
                             increment /= 10.0;
                         }
                     }
-                    shooter.setVelocityPIDFCoefficients(shooterP, 0, shooterD, shooterF);
+                    flywheel.setVelocityPIDFCoefficients(flywheelP, 0, flywheelD, flywheelF);
                 }
              */
             }
@@ -177,22 +182,21 @@ public class Teleop extends LinearOpMode {
                     break;
             }
 
-            shooter.setVelocity(flywheelTargetVelocity);
+            flywheel.setVelocity(flywheelTargetVelocity);
             transfer.setPower(-1.0);
             mecanumDrive.driveFieldCentric(imu);
             // -- TELEMETRY --
 
             telemetry.addData("yaw", botHeading);
-            telemetry.addData("RPM", shooter.getVelocity());
+            telemetry.addData("RPM", flywheel.getVelocity());
             telemetry.addData("Target RPM", flywheelTargetVelocity);
-            //telemetry.addData("BlockerPos", blocker.getPosition());
-            telemetry.addData("shooterP x ", shooterP);
-            telemetry.addData("shooterD y ", shooterD);
-            telemetry.addData("shooterF b ", shooterF);
+//            telemetry.addData("BlockerPos", blocker.getPosition());
+//            telemetry.addData("flywheelP x ", flywheelP);
+//            telemetry.addData("flywheelD y ", flywheelD);
+//            telemetry.addData("flywheelF b ", flywheelF);
             telemetry.addData("increment LB ", increment);
 
             telemetry.update();
-        }
         }
     }
 }
