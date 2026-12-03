@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-
 public final class Constants {
 
   // TODO: add comment
@@ -12,32 +10,28 @@ public final class Constants {
   }
 
   // Positon of the blocker while open (unknown units)
-  public static final double kBlockerOpen = 1.0;
-
-  // Position of the blocker while closed (also unknown)
-  public static final double kBlockerClosed = 0.6;
+  public static final double BLOCKER_OPEN_POSITION = 1.0;
+  // Position of the blocker while closed (unknown units)
+  public static final double BLOCKER_CLOSED_POSITION = 0.6;
 
   // The power of the intake and its helper wheels when on (0 -> 1, reverse for outtaking)
-  public static final double kIntakeOnPower = 1;
-
+  public static final double INTAKE_ON_POWER = 1.0;
   // The power of the intake and its helper wheels when off (0 -> 1)
-  public static final double kIntakeIdlePower = 0;
+  public static final double INTAKE_IDLE_POWER = 0.0;
 
   // Used to change PID
-  public static final double kPIDIncrement = 0.1;
-
-  // What the motor does when receiving no input (Coast or Brake)
-  public static final DcMotor.ZeroPowerBehavior kZeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE;
+  public static final double PID_INCREMENT = 0.1;
 
   // Minimum pressing threshold for controller bumpers and triggers
-  public static final double kTriggerThreshold = 0.5;
+  public static final double TRIGGER_THRESHOLD = 0.5;
 
   // The range within which the flywheel is considered at speed in RPM (+- the value)
-  public static final double kFlywheelRPMTolerance = 200.0;
-        
-  // Multiplier applied to speed in slowmode
-  public static final double kSlowMode = 0.4;
+  public static final double FLYWHEEL_RPM_TOLERANCE = 200.0;
+  // The default target flywheel velocity
+  public static final double DEFAULT_FLYWHEEL_TARGET_VELOCITY_RPM = 1570.0;
 
-  // Default drive speed
-  public static final double kDefaultSpeed = 1.0;
+  // Slow mode drive speed multiplier
+  public static final double SLOW_MODE_DRIVE_SPEED = 0.4;
+  // Default drive speed multiplier
+  public static final double DEFAULT_DRIVE_SPEED = 1.0;
 }

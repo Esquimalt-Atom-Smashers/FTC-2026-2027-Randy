@@ -30,7 +30,8 @@ public class Teleop extends LinearOpMode {
                 hardwareMap.dcMotor.get("frontLeftMotor"),
                 hardwareMap.dcMotor.get("backLeftMotor"),
                 hardwareMap.dcMotor.get("frontRightMotor"),
-                hardwareMap.dcMotor.get("backRightMotor")
+                hardwareMap.dcMotor.get("backRightMotor"),
+                gamepad1
         );
 
         DcMotor intake = hardwareMap.dcMotor.get("intake");
@@ -51,7 +52,7 @@ public class Teleop extends LinearOpMode {
         double flywheelF = 11.3;
         flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
 
-        double flywheelTargetVelocity = 1570.0;
+        double flywheelTargetVelocityRPM = DEFAULT_FLYWHEEL_TARGET_VELOCITY_RPM;
 
         boolean blocked = true;
         double blockerTimer = 0.0;
@@ -66,7 +67,9 @@ public class Teleop extends LinearOpMode {
         if (isStopRequested()) return;
 
         while (opModeIsActive()) {
-            // -- Controller Input --
+            //------------------------------------------------------------------------------------------------
+            // Controller Input
+            //------------------------------------------------------------------------------------------------
             /*
             if(gamepad1.xWasPressed())
             {
@@ -81,15 +84,15 @@ public class Teleop extends LinearOpMode {
             */
 
             if (gamepad1.back) {
-                blocker.setPosition(kBlockerOpen);
+                blocker.setPosition(BLOCKER_OPEN_POSITION);
                 intake.setPower(-0.5);
                 transfer.setPower(1.0);
                 kicker.setPower(1.0);
             } else {
                 // Intake states
-                if (gamepad1.right_trigger >= kTriggerThreshold) {
+                if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
                     intakeState = IntakeStates.OUTTAKING;
-                } else if (gamepad1.left_trigger >= kTriggerThreshold) {
+                } else if (gamepad1.left_trigger >= TRIGGER_THRESHOLD) {
                     intakeState = IntakeStates.INTAKING;
                 } else {
                     intakeState = IntakeStates.IDLE;
@@ -98,18 +101,18 @@ public class Teleop extends LinearOpMode {
                 // TODO: add comment
                 if (gamepad1.b) {
                     kicker.setPower(0.7);
-                    blocker.setPosition(1.0);
+                    blocker.setPosition(BLOCKER_OPEN_POSITION);
                 }
 
                 // TODO: add comment
                 if (gamepad1.a) {
-                    if (Math.abs(flywheel.getVelocity() - flywheelTargetVelocity) <= kFlywheelRPMTolerance) {
+                    if (Math.abs(flywheel.getVelocity() - flywheelTargetVelocityRPM) <= FLYWHEEL_RPM_TOLERANCE) {
                         kicker.setPower(-0.7);
-                        blocker.setPosition(kBlockerOpen);
+                        blocker.setPosition(BLOCKER_OPEN_POSITION);
                         blockerTimer = getRuntime();
                     }
                 } else {
-                    blocker.setPosition(kBlockerClosed);
+                    blocker.setPosition(BLOCKER_CLOSED_POSITION);
                     if (getRuntime() > (blockerTimer + 1)) { //if it has been more than 1s since the blocker was open, turn off the kicker
                         kicker.setPower(0.0);
                     }
@@ -137,7 +140,7 @@ public class Teleop extends LinearOpMode {
                     if (gamepad1.x) {
                         flywheelP += direction * increment;
                     } else if (gamepad1.right_bumper) {
-                        flywheelTargetVelocity += increment * direction;
+                        flywheelTargetVelocityRPM += increment * direction;
                     }
                     // If Y is pressed, change flywheelD values by the increment
                     else if (gamepad1.y) {
@@ -160,45 +163,49 @@ public class Teleop extends LinearOpMode {
              */
             }
 
-            // -- UPDATE SUBSYSTEMS --
+            //------------------------------------------------------------------------------------------------
+            // Update Subsystems
+            //------------------------------------------------------------------------------------------------
 
             // Update the intake and its helper motors power
             switch (intakeState) {
                 case INTAKING:
-                    intake.setPower(kIntakeOnPower);
-                    intakeHelperRight.setPower(-kIntakeOnPower);
-                    intakeHelperLeft.setPower(kIntakeOnPower);
+                    intake.setPower(INTAKE_ON_POWER);
+                    intakeHelperRight.setPower(-INTAKE_ON_POWER);
+                    intakeHelperLeft.setPower(INTAKE_ON_POWER);
                     break;
                 case OUTTAKING:
-                    intake.setPower(-kIntakeOnPower);
-                    intakeHelperRight.setPower(kIntakeOnPower);
-                    intakeHelperLeft.setPower(-kIntakeOnPower);
+                    intake.setPower(-INTAKE_ON_POWER);
+                    intakeHelperRight.setPower(INTAKE_ON_POWER);
+                    intakeHelperLeft.setPower(-INTAKE_ON_POWER);
                     break;
                 case IDLE:
                 default:
-                    intake.setPower(kIntakeIdlePower);
-                    intakeHelperRight.setPower(kIntakeIdlePower);
-                    intakeHelperLeft.setPower(kIntakeIdlePower);
+                    intake.setPower(INTAKE_IDLE_POWER);
+                    intakeHelperRight.setPower(INTAKE_IDLE_POWER);
+                    intakeHelperLeft.setPower(INTAKE_IDLE_POWER);
                     break;
             } 
 
-            flywheel.setVelocity(flywheelTargetVelocity);
+            flywheel.setVelocity(flywheelTargetVelocityRPM);
             transfer.setPower(-1.0);
 
             // Field centric drive
             mecanumDrive.driveFieldCentric(imu,
-                    MecanumDrive.driveFieldCentric(
-                            gamepad1.rightBumper,
-                            kSlowMode,
-                            kDefaultSpeed));
+                    MecanumDrive.getSpeedMultiplier(
+                            gamepad1.right_bumper,
+                            SLOW_MODE_DRIVE_SPEED,
+                            DEFAULT_DRIVE_SPEED));
 
-            // -- TELEMETRY --
+            //------------------------------------------------------------------------------------------------
+            // Telemetry
+            //------------------------------------------------------------------------------------------------
 
             double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
             telemetry.addData("yaw", botHeading);
             telemetry.addData("RPM", flywheel.getVelocity());
-            telemetry.addData("Target RPM", flywheelTargetVelocity);
+            telemetry.addData("Target RPM", flywheelTargetVelocityRPM);
 //            telemetry.addData("BlockerPos", blocker.getPosition());
 //            telemetry.addData("flywheelP x ", flywheelP);
 //            telemetry.addData("flywheelD y ", flywheelD);
