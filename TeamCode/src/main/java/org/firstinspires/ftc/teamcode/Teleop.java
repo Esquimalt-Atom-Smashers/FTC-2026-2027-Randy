@@ -44,13 +44,14 @@ public class Teleop extends LinearOpMode {
 
         DcMotorEx flywheel = (DcMotorEx) hardwareMap.dcMotor.get("flywheel");
 
+        // Flywheel PID
         double flywheelP = 170;
         double flywheelI = 0.0;
         double flywheelD = 0.0;
         double flywheelF = 11.3;
-        double flywheelTargetVelocity = 1570.0;
-
         flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
+
+        double flywheelTargetVelocity = 1570.0;
 
         boolean blocked = true;
         double blockerTimer = 0.0;
@@ -94,11 +95,13 @@ public class Teleop extends LinearOpMode {
                     intakeState = IntakeStates.IDLE;
                 }
 
+                // TODO: add comment
                 if (gamepad1.b) {
                     kicker.setPower(0.7);
                     blocker.setPosition(1.0);
                 }
 
+                // TODO: add comment
                 if (gamepad1.a) {
                     if (Math.abs(flywheel.getVelocity() - flywheelTargetVelocity) <= kFlywheelRPMTolerance) {
                         kicker.setPower(-0.7);
@@ -107,7 +110,7 @@ public class Teleop extends LinearOpMode {
                     }
                 } else {
                     blocker.setPosition(kBlockerClosed);
-                    if (getRuntime() > (blockerTimer + 1)) {//if it has been more than 1s since the blocker was open, turn off the kicker
+                    if (getRuntime() > (blockerTimer + 1)) { //if it has been more than 1s since the blocker was open, turn off the kicker
                         kicker.setPower(0.0);
                     }
                 }
@@ -159,8 +162,7 @@ public class Teleop extends LinearOpMode {
 
             // -- UPDATE SUBSYSTEMS --
 
-            double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
-
+            // Update the intake and its helper motors power
             switch (intakeState) {
                 case INTAKING:
                     intake.setPower(kIntakeOnPower);
@@ -180,11 +182,14 @@ public class Teleop extends LinearOpMode {
                     break;
             }
 
+            // Update other subsystems
             flywheel.setVelocity(flywheelTargetVelocity);
             transfer.setPower(-1.0);
             mecanumDrive.driveFieldCentric(imu);
 
             // -- TELEMETRY --
+
+            double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
             telemetry.addData("yaw", botHeading);
             telemetry.addData("RPM", flywheel.getVelocity());

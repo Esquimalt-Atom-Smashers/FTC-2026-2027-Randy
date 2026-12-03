@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 public final class Constants {
 
+  // TODO: add comment
   enum IntakeStates {
     IDLE,
     INTAKING,
