@@ -85,13 +85,10 @@ public class Teleop extends LinearOpMode {
                 transfer.setPower(1.0);
                 kicker.setPower(1.0);
             } else {
+                // Intake states
                 if (gamepad1.right_trigger >= kTriggerThreshold) {
                     intakeState = IntakeStates.OUTTAKING;
-                } else {
-                    intakeState = IntakeStates.IDLE;
-                }
-
-                if (gamepad1.left_trigger >= kTriggerThreshold) {
+                } else if (gamepad1.left_trigger >= kTriggerThreshold) {
                     intakeState = IntakeStates.INTAKING;
                 } else {
                     intakeState = IntakeStates.IDLE;
@@ -165,26 +162,28 @@ public class Teleop extends LinearOpMode {
             double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
             switch (intakeState) {
-                case IDLE:
-                    intakeHelperRight.setPower(0.0);
-                    intakeHelperLeft.setPower(0.0);
-                    intake.setPower(0.0);
-                    break;
                 case INTAKING:
-                    intake.setPower(-1.0);
-                    intakeHelperRight.setPower(1.0);
-                    intakeHelperLeft.setPower(-1.0);
+                    intake.setPower(kIntakeOnPower);
+                    intakeHelperRight.setPower(-kIntakeOnPower);
+                    intakeHelperLeft.setPower(kIntakeOnPower);
                     break;
                 case OUTTAKING:
-                    intake.setPower(1.0);
-                    intakeHelperRight.setPower(-1.0);
-                    intakeHelperLeft.setPower(1.0);
+                    intake.setPower(-kIntakeOnPower);
+                    intakeHelperRight.setPower(kIntakeOnPower);
+                    intakeHelperLeft.setPower(-kIntakeOnPower);
+                    break;
+                case IDLE:
+                default:
+                    intake.setPower(kIntakeIdlePower);
+                    intakeHelperRight.setPower(kIntakeIdlePower);
+                    intakeHelperLeft.setPower(kIntakeIdlePower);
                     break;
             }
 
             flywheel.setVelocity(flywheelTargetVelocity);
             transfer.setPower(-1.0);
             mecanumDrive.driveFieldCentric(imu);
+
             // -- TELEMETRY --
 
             telemetry.addData("yaw", botHeading);

@@ -15,7 +15,13 @@ public final class Constants {
 
   // Position of the blocker while closed (also unknown)
   public static final double kBlockerClosed = 0.6;
-  
+
+  // The power of the intake and its helper wheels when on (0 -> 1, reverse for outtaking)
+  public static final double kIntakeOnPower = 1;
+
+  // The power of the intake and its helper wheels when off (0 -> 1)
+  public static final double kIntakeIdlePower = 0;
+
   // Used to change PID
   public static final double kPIDIncrement = 0.1;
 
