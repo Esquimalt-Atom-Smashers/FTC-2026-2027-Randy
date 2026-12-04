@@ -83,11 +83,12 @@ public class Teleop extends LinearOpMode {
             }
             */
 
+            // full motor reverse for spitting out balls
             if (gamepad1.back) {
                 blocker.setPosition(BLOCKER_OPEN_POSITION);
-                intake.setPower(-0.5);
-                transfer.setPower(1.0);
-                kicker.setPower(1.0);
+                intake.setPower(OUTTAKING_POWER);
+                transfer.setPower(TRANSFER_OUT_POWER);
+                kicker.setPower(KICKING_POWER_REVERSE);
             } else {
                 // Intake states
                 if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
@@ -98,22 +99,18 @@ public class Teleop extends LinearOpMode {
                     intakeState = IntakeStates.IDLE;
                 }
 
-                // TODO: add comment
-                if (gamepad1.b) {
-                    kicker.setPower(KICKING_POWER_REVERSE);
-                    blocker.setPosition(BLOCKER_OPEN_POSITION);
-                }
-
-                // TODO: add comment
+                // If the flywheel velocity is at target velocity then turn on kicker and open blocker,
+                // otherwise if it has been more than 1s since the blocker was open, turn off the kicker (To prevent jamming)
                 if (gamepad1.a) {
-                    if (Math.abs(flywheel.getVelocity() - flywheelTargetVelocityRPM) <= FLYWHEEL_RPM_TOLERANCE) {
+                    boolean atFlywheelVelocity = Math.abs(flywheel.getVelocity() - flywheelTargetVelocityRPM) <= FLYWHEEL_RPM_TOLERANCE;
+                    if (atFlywheelVelocity) {
                         kicker.setPower(KICKING_POWER_SHOOTING);
                         blocker.setPosition(BLOCKER_OPEN_POSITION);
                         blockerTimer = getRuntime();
                     }
                 } else {
                     blocker.setPosition(BLOCKER_CLOSED_POSITION);
-                    if (getRuntime() > (blockerTimer + 1)) { //if it has been more than 1s since the blocker was open, turn off the kicker
+                    if (getRuntime() > (blockerTimer + 1)) {
                         kicker.setPower(0.0);
                     }
                 }
@@ -170,14 +167,14 @@ public class Teleop extends LinearOpMode {
             // Update the intake and its helper motors power
             switch (intakeState) {
                 case INTAKING:
-                    intake.setPower(INTAKE_ON_POWER);
-                    intakeHelperRight.setPower(-INTAKE_ON_POWER);
-                    intakeHelperLeft.setPower(INTAKE_ON_POWER);
+                    intake.setPower(INTAKING_POWER);
+                    intakeHelperRight.setPower(-INTAKING_POWER);
+                    intakeHelperLeft.setPower(INTAKING_POWER);
                     break;
                 case OUTTAKING:
-                    intake.setPower(-INTAKE_ON_POWER);
-                    intakeHelperRight.setPower(INTAKE_ON_POWER);
-                    intakeHelperLeft.setPower(-INTAKE_ON_POWER);
+                    intake.setPower(-INTAKING_POWER);
+                    intakeHelperRight.setPower(INTAKING_POWER);
+                    intakeHelperLeft.setPower(-INTAKING_POWER);
                     break;
                 case IDLE:
                 default:
@@ -188,7 +185,7 @@ public class Teleop extends LinearOpMode {
             } 
 
             flywheel.setVelocity(flywheelTargetVelocityRPM);
-            transfer.setPower(-1.0);
+            transfer.setPower(TRANSFER_IN_POWER);
 
             // Field centric drive
             mecanumDrive.driveFieldCentric(imu,

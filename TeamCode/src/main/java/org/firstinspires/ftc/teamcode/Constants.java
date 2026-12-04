@@ -15,7 +15,9 @@ public final class Constants {
   public static final double BLOCKER_CLOSED_POSITION = 0.6;
 
   // The power of the intake and its helper wheels when on (0 -> 1, reverse for outtaking)
-  public static final double INTAKE_ON_POWER = 1.0;
+  public static final double INTAKING_POWER = 1.0;
+
+  public static final double OUTTAKING_POWER = -1.0;
   // The power of the intake and its helper wheels when off (0 -> 1)
   public static final double INTAKE_IDLE_POWER = 0.0;
 
@@ -24,6 +26,9 @@ public final class Constants {
   // Kicker power when reversed
   public static final double KICKING_POWER_REVERSE = 0.7;
 
+  public static final double TRANSFER_IN_POWER = -1.0;
+
+  public static final double TRANSFER_OUT_POWER = 1.0;
   // Used to change PID
   public static final double PID_INCREMENT = 0.1;
 
