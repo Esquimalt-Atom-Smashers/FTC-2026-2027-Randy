@@ -19,6 +19,11 @@ public final class Constants {
   // The power of the intake and its helper wheels when off (0 -> 1)
   public static final double INTAKE_IDLE_POWER = 0.0;
 
+  // Kicker power when feeding balls to shooter
+  public static final double KICKING_POWER_SHOOTING = -0.7;
+  // Kicker power when reversed
+  public static final double KICKING_POWER_REVERSE = 0.7;
+
   // Used to change PID
   public static final double PID_INCREMENT = 0.1;
 

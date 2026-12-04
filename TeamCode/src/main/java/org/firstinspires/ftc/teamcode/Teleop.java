@@ -100,14 +100,14 @@ public class Teleop extends LinearOpMode {
 
                 // TODO: add comment
                 if (gamepad1.b) {
-                    kicker.setPower(0.7);
+                    kicker.setPower(KICKING_POWER_REVERSE);
                     blocker.setPosition(BLOCKER_OPEN_POSITION);
                 }
 
                 // TODO: add comment
                 if (gamepad1.a) {
                     if (Math.abs(flywheel.getVelocity() - flywheelTargetVelocityRPM) <= FLYWHEEL_RPM_TOLERANCE) {
-                        kicker.setPower(-0.7);
+                        kicker.setPower(KICKING_POWER_SHOOTING);
                         blocker.setPosition(BLOCKER_OPEN_POSITION);
                         blockerTimer = getRuntime();
                     }
