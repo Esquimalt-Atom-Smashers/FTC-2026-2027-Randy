@@ -54,13 +54,7 @@ public class Teleop extends LinearOpMode {
 
         double flywheelTargetVelocityRPM = DEFAULT_FLYWHEEL_TARGET_VELOCITY_RPM;
 
-        boolean blocked = true;
-        double blockerTimer = 0.0;
-        double increment = 0.1;
-
-        // Track previous D-pad states so holding the button doesn't rapidly spam changes
-        boolean prevDpadUp = false;
-        boolean prevDpadDown = false;
+        double kickerTimeoutTimer = 0.0;
 
         waitForStart();
 
@@ -70,25 +64,13 @@ public class Teleop extends LinearOpMode {
             //------------------------------------------------------------------------------------------------
             // Controller Input
             //------------------------------------------------------------------------------------------------
-            /*
-            if(gamepad1.xWasPressed())
-            {
-                blocked =!blocked;
-            }
-
-            if (blocked){
-                blocker.setPosition(kBlockerClosed);
-            } else {
-                blocker.setPosition(kBlockerOpen);
-            }
-            */
 
             // full motor reverse for spitting out balls
             if (gamepad1.back) {
                 blocker.setPosition(BLOCKER_OPEN_POSITION);
                 intake.setPower(OUTTAKING_POWER);
                 transfer.setPower(TRANSFER_OUT_POWER);
-                kicker.setPower(KICKING_POWER_REVERSE);
+                kicker.setPower(KICKER_POWER_REVERSE);
             } else {
                 // Intake states
                 if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
@@ -100,64 +82,21 @@ public class Teleop extends LinearOpMode {
                 }
 
                 // If the flywheel velocity is at target velocity then turn on kicker and open blocker,
-                // otherwise if it has been more than 1s since the blocker was open, turn off the kicker (To prevent jamming)
+                // otherwise if it has been more than KICKER_TIMEOUT_SECONDS since the blocker was open, turn off the kicker (To prevent jamming)
                 if (gamepad1.a) {
                     boolean atFlywheelVelocity = Math.abs(flywheel.getVelocity() - flywheelTargetVelocityRPM) <= FLYWHEEL_RPM_TOLERANCE;
                     if (atFlywheelVelocity) {
-                        kicker.setPower(KICKING_POWER_SHOOTING);
+                        kicker.setPower(KICKER_POWER_SHOOTING);
                         blocker.setPosition(BLOCKER_OPEN_POSITION);
-                        blockerTimer = getRuntime();
+                        kickerTimeoutTimer = getRuntime();
                     }
                 } else {
                     blocker.setPosition(BLOCKER_CLOSED_POSITION);
-                    if (getRuntime() > (blockerTimer + 1)) {
+                    if (getRuntime() > (kickerTimeoutTimer + KICKER_TIMEOUT_SECONDS)) {
                         kicker.setPower(0.0);
                     }
                 }
-            /*
-                // Detect single button presses (rising edge) for D-pad Up and Down
-                boolean dpadUpPressed = gamepad1.dpad_up && !prevDpadUp;
-                boolean dpadDownPressed = gamepad1.dpad_down && !prevDpadDown;
 
-                // Update previous states for the next loop iteration
-                prevDpadUp = gamepad1.dpad_up;
-                prevDpadDown = gamepad1.dpad_down;
-
-                // Determine direction (+1 for up, -1 for down, 0 for neither)
-                int direction = 0;
-                if (dpadUpPressed) {
-                    direction = 1;
-                } else if (dpadDownPressed) {
-                    direction = -1;
-                }
-
-                // Apply changes only when D-pad Up or Down is newly pressed
-                if (direction != 0) {
-                    // If X is pressed, change flywheelP values by the increment
-                    if (gamepad1.x) {
-                        flywheelP += direction * increment;
-                    } else if (gamepad1.right_bumper) {
-                        flywheelTargetVelocityRPM += increment * direction;
-                    }
-                    // If Y is pressed, change flywheelD values by the increment
-                    else if (gamepad1.y) {
-                        flywheelD += direction * increment;
-                    }
-                    // If B is pressed, change flywheelF values by the increment
-                    else if (gamepad1.b) {
-                        flywheelF += direction * increment;
-                    }
-                    // If Left Bumper is pressed, change increment by an order of magnitude (x10 or /10)
-                    else if (gamepad1.left_bumper) {
-                        if (direction > 0) {
-                            increment *= 10.0;
-                        } else {
-                            increment /= 10.0;
-                        }
-                    }
-                    flywheel.setVelocityPIDFCoefficients(flywheelP, 0, flywheelD, flywheelF);
-                }
-             */
             }
 
             //------------------------------------------------------------------------------------------------
@@ -203,13 +142,65 @@ public class Teleop extends LinearOpMode {
             telemetry.addData("yaw", botHeading);
             telemetry.addData("RPM", flywheel.getVelocity());
             telemetry.addData("Target RPM", flywheelTargetVelocityRPM);
-//            telemetry.addData("BlockerPos", blocker.getPosition());
-//            telemetry.addData("flywheelP x ", flywheelP);
-//            telemetry.addData("flywheelD y ", flywheelD);
-//            telemetry.addData("flywheelF b ", flywheelF);
-            telemetry.addData("increment LB ", increment);
+            telemetry.addData("BlockerPos", blocker.getPosition());
+            telemetry.addData("flywheelP x ", flywheelP);
+            telemetry.addData("flywheelD y ", flywheelD);
+            telemetry.addData("flywheelF b ", flywheelF);
 
             telemetry.update();
         }
     }
 }
+
+            /* PID TUNING (CODE FOR LATER)
+
+        double increment = 0.1;
+                // Track previous D-pad states so holding the button doesn't rapidly spam changes
+        boolean prevDpadUp = false;
+        boolean prevDpadDown = false;
+
+
+
+                // Detect single button presses (rising edge) for D-pad Up and Down
+                boolean dpadUpPressed = gamepad1.dpad_up && !prevDpadUp;
+                boolean dpadDownPressed = gamepad1.dpad_down && !prevDpadDown;
+
+                // Update previous states for the next loop iteration
+                prevDpadUp = gamepad1.dpad_up;
+                prevDpadDown = gamepad1.dpad_down;
+
+                // Determine direction (+1 for up, -1 for down, 0 for neither)
+                int direction = 0;
+                if (dpadUpPressed) {
+                    direction = 1;
+                } else if (dpadDownPressed) {
+                    direction = -1;
+                }
+
+                // Apply changes only when D-pad Up or Down is newly pressed
+                if (direction != 0) {
+                    // If X is pressed, change flywheelP values by the increment
+                    if (gamepad1.x) {
+                        flywheelP += direction * increment;
+                    } else if (gamepad1.right_bumper) {
+                        flywheelTargetVelocityRPM += increment * direction;
+                    }
+                    // If Y is pressed, change flywheelD values by the increment
+                    else if (gamepad1.y) {
+                        flywheelD += direction * increment;
+                    }
+                    // If B is pressed, change flywheelF values by the increment
+                    else if (gamepad1.b) {
+                        flywheelF += direction * increment;
+                    }
+                    // If Left Bumper is pressed, change increment by an order of magnitude (x10 or /10)
+                    else if (gamepad1.left_bumper) {
+                        if (direction > 0) {
+                            increment *= 10.0;
+                        } else {
+                            increment /= 10.0;
+                        }
+                    }
+                    flywheel.setVelocityPIDFCoefficients(flywheelP, 0, flywheelD, flywheelF);
+                }
+             */

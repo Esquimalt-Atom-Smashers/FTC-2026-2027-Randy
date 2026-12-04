@@ -22,14 +22,17 @@ public final class Constants {
   public static final double INTAKE_IDLE_POWER = 0.0;
 
   // Kicker power when feeding balls to shooter
-  public static final double KICKING_POWER_SHOOTING = -0.7;
+  public static final double KICKER_POWER_SHOOTING = -0.7;
   // Kicker power when reversed
-  public static final double KICKING_POWER_REVERSE = 0.7;
+  public static final double KICKER_POWER_REVERSE = 0.7;
+  // If it has been more than KICKER_TIMEOUT_SECONDS since the blocker was open, turn off the kicker (To prevent jamming)
+  public static final double KICKER_TIMEOUT_SECONDS = 1.0;
 
   // Transfer power when transferring balls into the shooter
   public static final double TRANSFER_IN_POWER = -1.0;
   // Transfer power when transferring balls out of the shooter
   public static final double TRANSFER_OUT_POWER = 1.0;
+
   // Used to change PID
   public static final double PID_INCREMENT = 0.1;
 
