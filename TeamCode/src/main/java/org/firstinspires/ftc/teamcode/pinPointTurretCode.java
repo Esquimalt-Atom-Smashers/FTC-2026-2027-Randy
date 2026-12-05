@@ -1,4 +1,4 @@
-
+package org.firstinspires.ftc.teamcode;
 
 //package org.firstinspires.ftc.teamcode;
 
@@ -13,8 +13,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit
 
 
 import java.util.Locale;
-public class pinPointTurretCode {
-
 
 
 /*
@@ -46,7 +44,7 @@ For support, contact tech@gobilda.com
     @TeleOp(name="goBILDA Pinpoint Example", group="Linear OpMode")
 //@Disabled
 
-    public class SensorGoBildaPinpointExample extends LinearOpMode {
+    public class pinPointTurretCode extends LinearOpMode {
 
         GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
 
@@ -180,6 +178,6 @@ For support, contact tech@gobilda.com
                 telemetry.update();
 
             }
-        }}
+        }
 
 }

@@ -35,15 +35,28 @@ public class Teleop extends LinearOpMode {
         );
 
         DcMotor intake = hardwareMap.dcMotor.get("intake");
-        CRServo intakeHelperLeft = hardwareMap.crservo.get("intakeHelperLeft");
-        CRServo intakeHelperRight = hardwareMap.crservo.get("intakeHelperRight");
+        CRServo intakeHelperLeft = hardwareMap.crservo.get("spinyWheel1");
+        CRServo intakeHelperRight = hardwareMap.crservo.get("spinyWheel2");
         IntakeStates intakeState = IntakeStates.IDLE;
 
         DcMotor transfer = hardwareMap.dcMotor.get("transfer");
         DcMotor kicker = hardwareMap.dcMotor.get("kicker");
         Servo blocker = hardwareMap.servo.get("blocker");
 
-        DcMotorEx flywheel = (DcMotorEx) hardwareMap.dcMotor.get("flywheel");
+        DcMotorEx flywheel = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
+
+//        DcMotor frontLeftMotor  = hardwareMap.dcMotor.get("frontLeftMotor");
+//        DcMotor backLeftMotor   = hardwareMap.dcMotor.get("backLeftMotor");
+//        DcMotor frontRightMotor = hardwareMap.dcMotor.get("frontRightMotor");
+//        DcMotor backRightMotor  = hardwareMap.dcMotor.get("backRightMotor");
+//        DcMotor intake = hardwareMap.dcMotor.get("intake");
+//        DcMotor transfer = hardwareMap.dcMotor.get("transfer");
+//        DcMotor kicker = hardwareMap.dcMotor.get("kicker");
+//        CRServo spinyWheel1 = hardwareMap.crservo.get(" spinyWheel1");
+//        CRServo spinyWheel2 = hardwareMap.crservo.get(" spinyWheel2");
+//        Servo blocker = hardwareMap.servo.get("blocker");
+//
+//        DcMotorEx shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
 
         // Flywheel PID
         double flywheelP = 170;
@@ -73,9 +86,9 @@ public class Teleop extends LinearOpMode {
                 kicker.setPower(KICKER_POWER_REVERSE);
             } else {
                 // Intake states
-                if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
+                if (gamepad1.left_trigger >= TRIGGER_THRESHOLD) {
                     intakeState = IntakeStates.OUTTAKING;
-                } else if (gamepad1.left_trigger >= TRIGGER_THRESHOLD) {
+                } else if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
                     intakeState = IntakeStates.INTAKING;
                 } else {
                     intakeState = IntakeStates.IDLE;
