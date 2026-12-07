@@ -1,10 +1,17 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import static org.firstinspires.ftc.teamcode.Constants.*;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 @TeleOp(name = "Teleop")
 public class Teleop extends OpMode {
@@ -17,6 +24,8 @@ public class Teleop extends OpMode {
     @Override
     public void init() {
         robot = new Robot(hardwareMap, telemetry, gamepad1);
+
+
     }
 
     @Override
@@ -77,8 +86,6 @@ public class Teleop extends OpMode {
         telemetry.addData("yaw", robot.getRobotHeading());
         telemetry.addData("RPM", robot.flywheel.getVelocity());
         telemetry.addData("Target RPM", robot.getFlywheelTargetRPM());
-        telemetry.addData("BlockerPos", robot.blocker.getPosition());
-
         telemetry.update();
     }
 }

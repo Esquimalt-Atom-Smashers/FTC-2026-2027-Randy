@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import static org.firstinspires.ftc.teamcode.Constants.*;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -13,24 +14,22 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
 public class Robot {
     HardwareMap hwMap;
     Telemetry telemetry;
     Gamepad gamepad;
 
-    public final IMU imu;
+    public final GoBildaPinpointDriver odo;
 
     public final MecanumDrive mecanumDrive;
 
     public final DcMotor intake;
-    public final CRServo intakeHelperLeft;
-    public final CRServo intakeHelperRight;
 
     public final DcMotor transfer;
     public final DcMotor kicker;
-    public final Servo blocker;
-
     public final DcMotorEx flywheel;
 
     public IntakeStates intakeState = IntakeStates.IDLE;
@@ -52,21 +51,22 @@ public class Robot {
         );
 
         intake = hwMap.dcMotor.get("intake");
-        intakeHelperLeft = hwMap.crservo.get("intakeHelperLeft");
-        intakeHelperRight = hwMap.crservo.get("intakeHelperRight");
 
         transfer = hwMap.dcMotor.get("transfer");
         kicker = hwMap.dcMotor.get("kicker");
-        blocker = hwMap.servo.get("blocker");
 
-        flywheel = (DcMotorEx) hwMap.dcMotor.get("flywheel");
+        flywheel = (DcMotorEx) hwMap.dcMotor.get("shooter");
         flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
 
-        imu = hwMap.get(IMU.class, "imu");
-        imu.initialize(new IMU.Parameters(
-                new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)));
+        odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
+        odo.setOffsets(-185.0, -120.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
+        odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+
+        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+
+        odo.resetPosAndIMU();
+        Pose2D startingPosition = new Pose2D(DistanceUnit.INCH, -12,-62, AngleUnit.RADIANS, 0);
+        odo.setPosition(startingPosition);
     }
 
     public void fullMotorReverse() {
@@ -87,19 +87,16 @@ public class Robot {
         switch (intakeState) {
             case INTAKING:
                 intake.setPower(INTAKING_POWER);
-                intakeHelperRight.setPower(-INTAKING_POWER);
-                intakeHelperLeft.setPower(INTAKING_POWER);
+                transfer.setPower(TRANSFER_IN_POWER);
                 break;
             case OUTTAKING:
-                intake.setPower(-INTAKING_POWER);
-                intakeHelperRight.setPower(INTAKING_POWER);
-                intakeHelperLeft.setPower(-INTAKING_POWER);
+                intake.setPower(OUTTAKING_POWER);
+                transfer.setPower(TRANSFER_OUT_POWER);
                 break;
             case IDLE:
             default:
                 intake.setPower(INTAKE_IDLE_POWER);
-                intakeHelperRight.setPower(INTAKE_IDLE_POWER);
-                intakeHelperLeft.setPower(INTAKE_IDLE_POWER);
+                transfer.setPower(TRANSFER_IDLE_POWER);
                 break;
         }
     }
@@ -109,29 +106,24 @@ public class Robot {
             case SHOOTING:
                 flywheel.setVelocity(getFlywheelTargetRPM());
                 kicker.setPower(KICKER_POWER_SHOOTING);
-                blocker.setPosition(BLOCKER_CLOSED_POSITION);
                 transfer.setPower(TRANSFER_IN_POWER);
             case CHARGING_WITH_KICKER:
                 flywheel.setVelocity(getFlywheelTargetRPM());
                 kicker.setPower(KICKER_POWER_SHOOTING);
-                blocker.setPosition(BLOCKER_CLOSED_POSITION);
                 transfer.setPower(TRANSFER_IN_POWER);
                 break;
             case CHARGING:
                 flywheel.setVelocity(getFlywheelTargetRPM());
                 kicker.setPower(KICKER_POWER_IDLE);
-                blocker.setPosition(BLOCKER_CLOSED_POSITION);
                 transfer.setPower(TRANSFER_IN_POWER);
                 break;
             case REVERSING:
                 kicker.setPower(KICKER_POWER_REVERSE);
-                blocker.setPosition(BLOCKER_OPEN_POSITION);
                 transfer.setPower(TRANSFER_OUT_POWER);
                 break;
             case IDLE:
             default:
                 kicker.setPower(KICKER_POWER_IDLE);
-                blocker.setPosition(BLOCKER_CLOSED_POSITION);
                 flywheel.setVelocity(IDLE_FLYWHEEL_TARGET_RPM);
                 break;
         }
