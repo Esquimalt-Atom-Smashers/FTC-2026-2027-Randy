@@ -48,7 +48,8 @@ public class Teleop extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
     //     Declare our motors
      //    Make sure your ID's match your configuration
-        IMU imu = hardwareMap.get(IMU.class, "odo");
+
+//        IMU imu = hardwareMap.get(IMU.class, "odo");
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
 //        imu.initialize(new IMU.Parameters(
 //                new RevHubOrientationOnRobot(
@@ -73,13 +74,11 @@ public class Teleop extends LinearOpMode {
         odo.setOffsets(-185.0, -120.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
 
-        GoBildaPinpointDriver.EncoderDirection GoBildaPinpointDrive = FORWARD;
-        odo.setEncoderDirections(FORWARD, GoBildaPinpointDrive);
         odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
         DcMotor transfer = hardwareMap.dcMotor.get("transfer");
         DcMotor kicker = hardwareMap.dcMotor.get("kicker");
-        Servo blocker = hardwareMap.servo.get("blocker");
+//        Servo blocker = hardwareMap.servo.get("blocker");
         odo.resetPosAndIMU();
         Pose2D startingPosition = new Pose2D(DistanceUnit.INCH, -12,-62, AngleUnit.RADIANS, 0);
         odo.setPosition(startingPosition);
@@ -133,13 +132,7 @@ public class Teleop extends LinearOpMode {
         while (opModeIsActive()) {
 
             odo.update();
-            if (gamepad1.a){
-                odo.resetPosAndIMU(); //resets the position to 0 and recalibrates the IMU
-            }
 
-            if (gamepad1.b){
-                odo.recalibrateIMU(); //recalibrates the IMU without resetting position
-            }
             double newTime = getRuntime();
             double loopTime = newTime-oldTime;
             double frequency = 1/loopTime;
@@ -162,7 +155,7 @@ public class Teleop extends LinearOpMode {
 
             // full motor reverse for spitting out balls
             if (gamepad1.back) {
-                blocker.setPosition(BLOCKER_OPEN_POSITION);
+//                blocker.setPosition(BLOCKER_OPEN_POSITION);
                 intake.setPower(OUTTAKING_POWER);
                 transfer.setPower(TRANSFER_OUT_POWER);
                 kicker.setPower(KICKER_POWER_REVERSE);
@@ -176,17 +169,33 @@ public class Teleop extends LinearOpMode {
                     intakeState = IntakeStates.IDLE;
                 }
 
+
+                if(gamepad1.y)
+                {
+                    turret.setPosition(0.5);
+                }
+
+                if(gamepad1.b)
+                {
+                    turret.setPosition(0.25);
+                }
+
+                if(gamepad1.x)
+                {
+                    turret.setPosition(0.0);
+                }
+
                 // If the flywheel velocity is at target velocity then turn on kicker and open blocker,
                 // otherwise if it has been more than KICKER_TIMEOUT_SECONDS since the blocker was open, turn off the kicker (To prevent jamming)
                 if (gamepad1.a) {
                     boolean atFlywheelVelocity = Math.abs(flywheel.getVelocity() - flywheelTargetVelocityRPM) <= FLYWHEEL_RPM_TOLERANCE;
                     if (atFlywheelVelocity) {
                         kicker.setPower(KICKER_POWER_SHOOTING);
-                        blocker.setPosition(BLOCKER_OPEN_POSITION);
+//                        blocker.setPosition(BLOCKER_OPEN_POSITION);
                         kickerTimeoutTimer = getRuntime();
                     }
                 } else {
-                    blocker.setPosition(BLOCKER_CLOSED_POSITION);
+//                    blocker.setPosition(BLOCKER_CLOSED_POSITION);
                     if (getRuntime() > (kickerTimeoutTimer + KICKER_TIMEOUT_SECONDS)) {
                         kicker.setPower(0.0);
                     }

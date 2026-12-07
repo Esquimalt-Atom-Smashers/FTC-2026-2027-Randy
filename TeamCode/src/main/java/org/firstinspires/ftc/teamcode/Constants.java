@@ -10,9 +10,9 @@ public final class Constants {
   }
 
   // Positon of the blocker while open (unknown units)
-  public static final double BLOCKER_OPEN_POSITION = 1.0;
-  // Position of the blocker while closed (unknown units)
-  public static final double BLOCKER_CLOSED_POSITION = 0.6;
+//  public static final double BLOCKER_OPEN_POSITION = 1.0;
+//  // Position of the blocker while closed (unknown units)
+//  public static final double BLOCKER_CLOSED_POSITION = 0.6;
 
   // The power of the intake and its helper wheels when intaking balls
   public static final double INTAKING_POWER = 1.0;

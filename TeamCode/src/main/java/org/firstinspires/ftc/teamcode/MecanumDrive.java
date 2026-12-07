@@ -55,22 +55,16 @@ public class MecanumDrive {
         driveFieldCentric(odo, 1.0);
     }
 
-    public void driveFieldCentric(GoBildaPinpointDriver imu, double speedMultiplier) {
-        double botHeading = imu.getPosition().getHeading(AngleUnit.RADIANS);
+    public void driveFieldCentric(GoBildaPinpointDriver pinpointDriver, double speedMultiplier) {
+        double botHeading = pinpointDriver.getPosition().getHeading(AngleUnit.RADIANS);
         double y  = -gamepad.left_stick_y;
         double x  =  gamepad.left_stick_x;
         double rx =  gamepad.right_stick_x;
 
         if (gamepad.options) {
-            Pose2D currentPos = imu.getPosition();
 
-            imu.setPosition(new Pose2D(
-                    DistanceUnit.MM,
-                    currentPos.getX(DistanceUnit.MM),
-                    currentPos.getY(DistanceUnit.MM),
-                    AngleUnit.RADIANS,
-                    0.0
-            ));
+            pinpointDriver.setHeading(0,AngleUnit.RADIANS);
+
         }
 
         // Rotate the translation vector by -heading
