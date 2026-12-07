@@ -33,6 +33,9 @@ public final class Constants {
   // Transfer power when transferring balls out of the shooter
   public static final double TRANSFER_OUT_POWER = 1.0;
 
+  // Transfer power when idle
+  public static final double TRANSFER_IDLE_POWER = 0.0;
+
   // Used to change PID
   //public static final double PID_INCREMENT = 0.1;
 

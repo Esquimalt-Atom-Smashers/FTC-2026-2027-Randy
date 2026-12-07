@@ -66,8 +66,8 @@ public class Teleop extends LinearOpMode {
 
         Servo turret = hardwareMap.servo.get("turret");
         DcMotor intake = hardwareMap.dcMotor.get("intake");
-        CRServo intakeHelperLeft = hardwareMap.crservo.get("spinyWheel1");
-        CRServo intakeHelperRight = hardwareMap.crservo.get("spinyWheel2");
+        //CRServo intakeHelperLeft = hardwareMap.crservo.get("spinyWheel1");
+        //CRServo intakeHelperRight = hardwareMap.crservo.get("spinyWheel2");
         IntakeStates intakeState = IntakeStates.IDLE;
 
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
@@ -160,6 +160,7 @@ public class Teleop extends LinearOpMode {
                 transfer.setPower(TRANSFER_OUT_POWER);
                 kicker.setPower(KICKER_POWER_REVERSE);
             } else {
+                transfer.setPower(TRANSFER_IN_POWER);
                 // Intake states
                 if (gamepad1.left_trigger >= TRIGGER_THRESHOLD) {
                     intakeState = IntakeStates.OUTTAKING;
@@ -211,24 +212,17 @@ public class Teleop extends LinearOpMode {
             switch (intakeState) {
                 case INTAKING:
                     intake.setPower(INTAKING_POWER);
-                    intakeHelperRight.setPower(-INTAKING_POWER);
-                    intakeHelperLeft.setPower(INTAKING_POWER);
                     break;
                 case OUTTAKING:
                     intake.setPower(-INTAKING_POWER);
-                    intakeHelperRight.setPower(INTAKING_POWER);
-                    intakeHelperLeft.setPower(-INTAKING_POWER);
                     break;
                 case IDLE:
                 default:
                     intake.setPower(INTAKE_IDLE_POWER);
-                    intakeHelperRight.setPower(INTAKE_IDLE_POWER);
-                    intakeHelperLeft.setPower(INTAKE_IDLE_POWER);
                     break;
             } 
 
             flywheel.setVelocity(flywheelTargetVelocityRPM);
-            transfer.setPower(TRANSFER_IN_POWER);
 //
 //             Field centric drive
             mecanumDrive.driveFieldCentric(odo,
