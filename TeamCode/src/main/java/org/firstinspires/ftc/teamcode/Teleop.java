@@ -105,8 +105,10 @@ public class Teleop extends OpMode {
         //------------------------------------------------------------------------------------------------
 
         telemetry.addData("yaw", robot.getRobotHeading());
-        telemetry.addData("RPM", robot.flywheel.getVelocity());
-        telemetry.addData("Target RPM", robot.getFlywheelTargetRPM());
+        telemetry.addData("X offset", robot.odo.getXOffset(DistanceUnit.MM));
+        telemetry.addData("Y offset", robot.odo.getYOffset(DistanceUnit.MM));
+        telemetry.addData("Device Version Number:", robot.odo.getDeviceVersion());
+        telemetry.addData("Heading Scalar", robot.odo.getYawScalar());
         telemetry.update();
     }
 }
