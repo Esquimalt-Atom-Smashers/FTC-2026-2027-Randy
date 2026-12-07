@@ -1,10 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 public class MecanumDrive {
@@ -47,25 +51,33 @@ public class MecanumDrive {
         return slowMode ? slowModeSpeed : defaultSpeed;
     }
 
-    public void driveFieldCentric(IMU imu) {
-        driveFieldCentric(imu, 1.0);
+    public void driveFieldCentric(GoBildaPinpointDriver odo) {
+        driveFieldCentric(odo, 1.0);
     }
 
-    public void driveFieldCentric(IMU imu, double speedMultiplier) {
-        double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+    public void driveFieldCentric(GoBildaPinpointDriver imu, double speedMultiplier) {
+        double botHeading = imu.getPosition().getHeading(AngleUnit.RADIANS);
         double y  = -gamepad.left_stick_y;
         double x  =  gamepad.left_stick_x;
         double rx =  gamepad.right_stick_x;
 
-        if (gamepad.options || gamepad.back) {
-            imu.resetYaw();
+        if (gamepad.options) {
+            Pose2D currentPos = imu.getPosition();
+
+            imu.setPosition(new Pose2D(
+                    DistanceUnit.MM,
+                    currentPos.getX(DistanceUnit.MM),
+                    currentPos.getY(DistanceUnit.MM),
+                    AngleUnit.RADIANS,
+                    0.0
+            ));
         }
 
         // Rotate the translation vector by -heading
         double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
         double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
 
-        rotX *= 1.1; // counteract imperfect strafing
+       // rotX *= 1.1; // counteract imperfect strafing
 
         // Normalize so no wheel exceeds 1.0 and ratios are preserved
         double denominator     = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);

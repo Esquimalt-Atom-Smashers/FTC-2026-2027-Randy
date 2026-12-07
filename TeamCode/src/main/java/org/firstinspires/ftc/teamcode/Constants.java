@@ -34,7 +34,7 @@ public final class Constants {
   public static final double TRANSFER_OUT_POWER = 1.0;
 
   // Used to change PID
-  public static final double PID_INCREMENT = 0.1;
+  //public static final double PID_INCREMENT = 0.1;
 
   // Minimum pressing threshold for controller bumpers and triggers
   public static final double TRIGGER_THRESHOLD = 0.5;

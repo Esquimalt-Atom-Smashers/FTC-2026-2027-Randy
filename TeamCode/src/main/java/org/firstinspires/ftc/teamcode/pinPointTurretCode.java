@@ -87,6 +87,9 @@ For support, contact tech@gobilda.com
             odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
 
+
+
+
         /*
         Before running the robot, recalibrate the IMU. This needs to happen when the robot is stationary
         The IMU will automatically calibrate when first powered on, but recalibrating before running
@@ -97,6 +100,8 @@ For support, contact tech@gobilda.com
          */
             //odo.recalibrateIMU();
             odo.resetPosAndIMU();
+            Pose2D startingPosition = new Pose2D(DistanceUnit.INCH, -12,-62, AngleUnit.RADIANS, 0);
+                    odo.setPosition(startingPosition);
 
             telemetry.addData("Status", "Initialized");
             telemetry.addData("X offset", odo.getXOffset(DistanceUnit.MM));
