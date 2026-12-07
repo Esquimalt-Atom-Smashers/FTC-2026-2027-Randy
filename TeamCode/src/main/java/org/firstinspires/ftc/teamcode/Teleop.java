@@ -48,7 +48,7 @@ public class Teleop extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
     //     Declare our motors
      //    Make sure your ID's match your configuration
-//        IMU imu = hardwareMap.get(IMU.class, "odo");
+        IMU imu = hardwareMap.get(IMU.class, "odo");
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
 //        imu.initialize(new IMU.Parameters(
 //                new RevHubOrientationOnRobot(
@@ -63,6 +63,7 @@ public class Teleop extends LinearOpMode {
                 gamepad1
         );
 
+        Servo turret = hardwareMap.servo.get("turret");
         DcMotor intake = hardwareMap.dcMotor.get("intake");
         CRServo intakeHelperLeft = hardwareMap.crservo.get("spinyWheel1");
         CRServo intakeHelperRight = hardwareMap.crservo.get("spinyWheel2");
