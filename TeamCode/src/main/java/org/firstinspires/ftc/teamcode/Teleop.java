@@ -12,6 +12,9 @@ import static org.firstinspires.ftc.teamcode.Constants.*;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
+
+import java.util.Locale;
 
 @TeleOp(name = "Teleop")
 public class Teleop extends OpMode {
@@ -20,6 +23,7 @@ public class Teleop extends OpMode {
     Robot robot;
 
     double kickerTimeoutTimer = 0.0;
+    double oldTime = 0.0;
 
     @Override
     public void init() {
@@ -30,6 +34,23 @@ public class Teleop extends OpMode {
 
     @Override
     public void loop() {
+        robot.odo.update();
+
+        double newTime = getRuntime();
+        double loopTime = newTime-oldTime;
+        double frequency = 1/loopTime;
+        oldTime = newTime;
+        Pose2D pos = robot.odo.getPosition();
+        String data = String.format(Locale.US, "{X: %.3f, Y: %.3f, H: %.3f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
+        telemetry.addData("Position", data);
+        String velocity = String.format(Locale.US,"{XVel: %.3f, YVel: %.3f, HVel: %.3f}", robot.odo.getVelX(DistanceUnit.MM), robot.odo.getVelY(DistanceUnit.MM), robot.odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
+        telemetry.addData("Velocity", velocity);
+        telemetry.addData("Status", robot.odo.getDeviceStatus());
+
+        telemetry.addData("Pinpoint Frequency", robot.odo.getFrequency()); //prints/gets the current refresh rate of the Pinpoint
+
+        telemetry.addData("REV Hub Frequency: ", frequency); //prints the control system refresh rate
+        telemetry.update();
 
         //------------------------------------------------------------------------------------------------
         // Controller Input
