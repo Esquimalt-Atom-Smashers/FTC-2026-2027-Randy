@@ -1,14 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import static org.firstinspires.ftc.teamcode.Constants.*;
+
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 public class MecanumDrive {
@@ -51,40 +49,36 @@ public class MecanumDrive {
         return slowMode ? slowModeSpeed : defaultSpeed;
     }
 
-    public void driveFieldCentric(GoBildaPinpointDriver odo) {
-        driveFieldCentric(odo, 1.0);
+    public void driveFieldCentric(IMU imu) {
+        driveFieldCentric(imu, DEFAULT_DRIVE_SPEED);
     }
 
-    public void driveFieldCentric(GoBildaPinpointDriver imu, double speedMultiplier) {
-        double botHeading = imu.getPosition().getHeading(AngleUnit.RADIANS);
-        double y  = -gamepad.left_stick_y;
-        double x  =  gamepad.left_stick_x;
-        double rx =  gamepad.right_stick_x;
+    public void driveFieldCentric(IMU imu, double speedMultiplier) {
+        driveFieldCentric(imu, speedMultiplier,
+                -gamepad.left_stick_y,
+                gamepad.left_stick_x,
+                gamepad.right_stick_x);
+    }
 
-        if (gamepad.options) {
-            Pose2D currentPos = imu.getPosition();
+    public void driveFieldCentric(IMU imu, double speedMultiplier, double y, double x, double rot) {
+        double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
-            imu.setPosition(new Pose2D(
-                    DistanceUnit.MM,
-                    currentPos.getX(DistanceUnit.MM),
-                    currentPos.getY(DistanceUnit.MM),
-                    AngleUnit.RADIANS,
-                    0.0
-            ));
+        if (gamepad.options || gamepad.back) {
+            imu.resetYaw();
         }
 
         // Rotate the translation vector by -heading
         double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
         double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
 
-       // rotX *= 1.1; // counteract imperfect strafing
+        rotX *= 1.1; // counteract imperfect strafing
 
         // Normalize so no wheel exceeds 1.0 and ratios are preserved
-        double denominator     = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
-        double frontLeftPower  = (rotY + rotX + rx) / denominator;
-        double backLeftPower   = (rotY - rotX + rx) / denominator;
-        double frontRightPower = (rotY - rotX - rx) / denominator;
-        double backRightPower  = (rotY + rotX - rx) / denominator;
+        double denominator     = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rot), 1);
+        double frontLeftPower  = (rotY + rotX + rot) / denominator;
+        double backLeftPower   = (rotY - rotX + rot) / denominator;
+        double frontRightPower = (rotY - rotX - rot) / denominator;
+        double backRightPower  = (rotY + rotX - rot) / denominator;
 
         frontLeftMotor.setPower(frontLeftPower * speedMultiplier);
         backLeftMotor.setPower(backLeftPower * speedMultiplier);
@@ -92,5 +86,21 @@ public class MecanumDrive {
         backRightMotor.setPower(backRightPower * speedMultiplier);
     }
 
-    // TODO: add robot centric drive
+    public void driveRobotCentric(double y, double x, double rot) {
+        driveRobotCentric(DEFAULT_DRIVE_SPEED, y, x, rot);
+    }
+
+    public void driveRobotCentric(double speedMultiplier, double y, double x, double rot) {
+        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rot), 1);
+        double frontLeftPower = (y + x + rot) / denominator;
+        double backLeftPower = (y - x + rot) / denominator;
+        double frontRightPower = (y - x - rot) / denominator;
+        double backRightPower = (y + x - rot) / denominator;
+
+        frontLeftMotor.setPower(frontLeftPower * speedMultiplier);
+        backLeftMotor.setPower(backLeftPower * speedMultiplier);
+        frontRightMotor.setPower(frontRightPower * speedMultiplier);
+        backRightMotor.setPower(backRightPower * speedMultiplier);
+    }
 }
+
