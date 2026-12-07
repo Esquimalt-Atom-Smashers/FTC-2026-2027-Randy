@@ -94,7 +94,7 @@ public class Teleop extends OpMode {
         robot.handleIntake();
         robot.handleShooter();
 
-        robot.mecanumDrive.driveFieldCentric(robot.imu,
+        robot.mecanumDrive.driveFieldCentric(robot.odo,
                 MecanumDrive.getSpeedMultiplier(
                         gamepad1.right_bumper,
                         SLOW_MODE_DRIVE_SPEED,

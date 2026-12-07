@@ -130,7 +130,7 @@ public class Robot {
     }
 
     public double getRobotHeading() {
-        return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+        return odo.getPosition().getHeading(AngleUnit.RADIANS);
     }
 
     public void setFlywheelTargetRPM(double rpm) {
