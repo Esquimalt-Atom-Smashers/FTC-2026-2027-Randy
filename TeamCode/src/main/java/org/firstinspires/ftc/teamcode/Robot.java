@@ -137,12 +137,17 @@ public class Robot {
         }
     }
 
-    public void updateOdometry(double runtime) {
+    public void updateOdometry() {
         odo.update();
+
+    }
+
+    public void odometryTelemerty(double runtime) {
         double newTime = runtime;
+        oldTime = newTime;
         double loopTime = newTime-oldTime;
         double frequency = 1/loopTime;
-        oldTime = newTime;
+
         Pose2D pos = odo.getPosition();
         String data = String.format(Locale.US, "{X: %.3f, Y: %.3f, H: %.3f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
         telemetry.addData("Position", data);

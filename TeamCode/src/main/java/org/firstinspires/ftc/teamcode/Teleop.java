@@ -31,7 +31,7 @@ public class Teleop extends OpMode {
 
     @Override
     public void loop() {
-        robot.updateOdometry(getRuntime());
+        robot.updateOdometry();
 
         //------------------------------------------------------------------------------------------------
         // Controller Input
@@ -101,6 +101,8 @@ public class Teleop extends OpMode {
         telemetry.addData("Y offset", robot.odo.getYOffset(DistanceUnit.MM));
         telemetry.addData("Device Version Number:", robot.odo.getDeviceVersion());
         telemetry.addData("Heading Scalar", robot.odo.getYawScalar());
+        telemetry.addData("Turret Angle", robot.turret.getPosition());
+        robot.odometryTelemerty(getRuntime());
         telemetry.update();
     }
 }
