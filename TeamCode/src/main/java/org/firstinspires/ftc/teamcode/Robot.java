@@ -16,6 +16,9 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
+
+import java.util.Locale;
 
 public class Robot {
     HardwareMap hwMap;
@@ -31,11 +34,14 @@ public class Robot {
     public final DcMotor transfer;
     public final DcMotor kicker;
     public final DcMotorEx flywheel;
+    public final Servo turret;
 
     public IntakeStates intakeState = IntakeStates.IDLE;
     public ShooterStates shooterStates = ShooterStates.IDLE;
 
     private double flywheelTargetRPM = DEFAULT_FLYWHEEL_TARGET_RPM;
+
+    double oldTime = 0.0;
 
     Robot(HardwareMap hardwareMap, Telemetry telemetry, Gamepad gamepad) {
         this.hwMap = hardwareMap;
@@ -58,7 +64,9 @@ public class Robot {
         flywheel = (DcMotorEx) hwMap.dcMotor.get("shooter");
         flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
 
-        odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
+        turret = hardwareMap.servo.get("turret");
+
+        odo = hwMap.get(GoBildaPinpointDriver.class,"odo");
         odo.setOffsets(-185.0, -120.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
 
@@ -129,6 +137,24 @@ public class Robot {
         }
     }
 
+    public void updateOdometry(double runtime) {
+        odo.update();
+        double newTime = runtime;
+        double loopTime = newTime-oldTime;
+        double frequency = 1/loopTime;
+        oldTime = newTime;
+        Pose2D pos = odo.getPosition();
+        String data = String.format(Locale.US, "{X: %.3f, Y: %.3f, H: %.3f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
+        telemetry.addData("Position", data);
+        String velocity = String.format(Locale.US,"{XVel: %.3f, YVel: %.3f, HVel: %.3f}", odo.getVelX(DistanceUnit.MM), odo.getVelY(DistanceUnit.MM), odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
+        telemetry.addData("Velocity", velocity);
+        telemetry.addData("Status", odo.getDeviceStatus());
+
+        telemetry.addData("Pinpoint Frequency", odo.getFrequency()); //prints/gets the current refresh rate of the Pinpoint
+
+        telemetry.addData("REV Hub Frequency: ", frequency); //prints the control system refresh rate
+        telemetry.update();
+    }
     public double getRobotHeading() {
         return odo.getPosition().getHeading(AngleUnit.RADIANS);
     }

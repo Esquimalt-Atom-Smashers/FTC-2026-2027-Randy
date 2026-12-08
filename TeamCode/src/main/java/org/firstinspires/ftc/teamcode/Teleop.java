@@ -23,34 +23,15 @@ public class Teleop extends OpMode {
     Robot robot;
 
     double kickerTimeoutTimer = 0.0;
-    double oldTime = 0.0;
 
     @Override
     public void init() {
         robot = new Robot(hardwareMap, telemetry, gamepad1);
-
-
     }
 
     @Override
     public void loop() {
-        robot.odo.update();
-
-        double newTime = getRuntime();
-        double loopTime = newTime-oldTime;
-        double frequency = 1/loopTime;
-        oldTime = newTime;
-        Pose2D pos = robot.odo.getPosition();
-        String data = String.format(Locale.US, "{X: %.3f, Y: %.3f, H: %.3f}", pos.getX(DistanceUnit.MM), pos.getY(DistanceUnit.MM), pos.getHeading(AngleUnit.DEGREES));
-        telemetry.addData("Position", data);
-        String velocity = String.format(Locale.US,"{XVel: %.3f, YVel: %.3f, HVel: %.3f}", robot.odo.getVelX(DistanceUnit.MM), robot.odo.getVelY(DistanceUnit.MM), robot.odo.getHeadingVelocity(UnnormalizedAngleUnit.DEGREES));
-        telemetry.addData("Velocity", velocity);
-        telemetry.addData("Status", robot.odo.getDeviceStatus());
-
-        telemetry.addData("Pinpoint Frequency", robot.odo.getFrequency()); //prints/gets the current refresh rate of the Pinpoint
-
-        telemetry.addData("REV Hub Frequency: ", frequency); //prints the control system refresh rate
-        telemetry.update();
+        robot.updateOdometry(getRuntime());
 
         //------------------------------------------------------------------------------------------------
         // Controller Input
@@ -84,6 +65,17 @@ public class Teleop extends OpMode {
                 } else {
                     robot.setShooterState(ShooterStates.CHARGING_WITH_KICKER);
                 }
+            }
+
+            if (gamepad1.y)
+            {
+                robot.turret.setPosition(0.5);
+            } else if (gamepad1.b)
+            {
+                robot.turret.setPosition(0.25);
+            } else if (gamepad1.x)
+            {
+                robot.turret.setPosition(0.0);
             }
         }
 
