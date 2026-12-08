@@ -62,7 +62,9 @@ public class MecanumDrive {
     }
 
     public void driveFieldCentric(GoBildaPinpointDriver odo, double speedMultiplier, double y, double x, double rx) {
+
         double botHeading = odo.getPosition().getHeading(AngleUnit.RADIANS);
+       // double turretAngle = (turret.getPosition()/TICKS_PER_REV)*360;
         if (gamepad.options) {
 
             odo.setHeading(0,AngleUnit.RADIANS);

@@ -56,6 +56,7 @@ public class Robot {
                 gamepad
         );
 
+
         intake = hwMap.dcMotor.get("intake");
 
         transfer = hwMap.dcMotor.get("transfer");
@@ -75,6 +76,8 @@ public class Robot {
         odo.resetPosAndIMU();
         Pose2D startingPosition = new Pose2D(DistanceUnit.INCH, -12,-62, AngleUnit.RADIANS, 0);
         odo.setPosition(startingPosition);
+
+        turret.scaleRange(0.7, 1.9); // need to actually find the right range
     }
 
     public void fullMotorReverse() {
@@ -141,6 +144,8 @@ public class Robot {
         odo.update();
 
     }
+
+
 
     public void odometryTelemerty(double runtime) {
         double newTime = runtime;
