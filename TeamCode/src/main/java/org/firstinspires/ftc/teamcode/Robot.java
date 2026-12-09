@@ -23,7 +23,7 @@ import java.util.Locale;
 public class Robot {
     HardwareMap hwMap;
     Telemetry telemetry;
-    Gamepad gamepad;
+
 
     public final GoBildaPinpointDriver odo;
 
@@ -43,17 +43,15 @@ public class Robot {
 
     double oldTime = 0.0;
 
-    Robot(HardwareMap hardwareMap, Telemetry telemetry, Gamepad gamepad) {
+    Robot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hwMap = hardwareMap;
         this.telemetry = telemetry;
-        this.gamepad = gamepad;
 
         mecanumDrive = new MecanumDrive(
                 hwMap.dcMotor.get("frontLeftMotor"),
                 hwMap.dcMotor.get("backLeftMotor"),
                 hwMap.dcMotor.get("frontRightMotor"),
-                hwMap.dcMotor.get("backRightMotor"),
-                gamepad
+                hwMap.dcMotor.get("backRightMotor")
         );
 
 
@@ -78,6 +76,9 @@ public class Robot {
         odo.setPosition(startingPosition);
 
         turret.scaleRange(0.7, 1.9); // need to actually find the right range
+    }
+    public void resetHeading(){
+        odo.setHeading(0,AngleUnit.RADIANS);
     }
 
     public void fullMotorReverse() {

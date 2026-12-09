@@ -28,7 +28,7 @@ public class Teleop extends OpMode {
 
     @Override
     public void init() {
-        robot = new Robot(hardwareMap, telemetry, gamepad1);
+        robot = new Robot(hardwareMap, telemetry);
     }
 
     @Override
@@ -39,6 +39,9 @@ public class Teleop extends OpMode {
         // Controller Input
         //------------------------------------------------------------------------------------------------
 
+        if (gamepad1.options) {
+            robot.resetHeading();
+        }
         // full motor reverse for spitting out balls
         if (gamepad1.back) {
             robot.fullMotorReverse();
@@ -88,11 +91,11 @@ public class Teleop extends OpMode {
         robot.handleIntake();
         robot.handleShooter();
 
-        robot.mecanumDrive.driveFieldCentric(robot.odo,
-                MecanumDrive.getSpeedMultiplier(
-                        gamepad1.right_bumper,
-                        SLOW_MODE_DRIVE_SPEED,
-                        DEFAULT_DRIVE_SPEED));
+        robot.mecanumDrive.driveFieldCentric(robot.getRobotHeading(),
+                gamepad1.right_bumper, //slow mode button
+                -gamepad1.left_stick_y, //fwd
+                gamepad1.left_stick_x,//strafe
+                gamepad1.right_stick_x);//turn
 
         //------------------------------------------------------------------------------------------------
         // Telemetry
