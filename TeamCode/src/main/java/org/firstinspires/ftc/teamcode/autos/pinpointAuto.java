@@ -1,10 +1,8 @@
-
+package org.firstinspires.ftc.teamcode.autos;
 //package org.firstinspires.ftc.teamcode.autos;
 
 
 //package org.firstinspires.ftc.teamcode;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -13,8 +11,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -23,8 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit
 
 import java.util.Locale;
 
-@Autonomous(name = "pinpointAuto")
-public class pinpointAuto {
+@Autonomous(name = "org.firstinspires.ftc.teamcode.autos.pinpointAuto")
+public class pinpointAuto extends LinearOpMode {
 
 
      GoBildaPinpointDriver odo;
@@ -105,13 +101,13 @@ public class pinpointAuto {
         if (opModeIsActive()) {
             // 3. Autonomous Movements (Target X in mm, Target Y in mm, Target Heading in degrees, Max Speed)
             // Drive forward 600mm (~24 inches)
-            driveToPosition(600, 0, 0, 0.5);
+           // driveToPosition(600, 0, 0, 0.5);
 
             // Strafe left 400mm while holding 0-degree heading
-            driveToPosition(600, 400, 0, 0.5);
+          //driveToPosition(600, 400, 0, 0.5);
 
             // Rotate 90 degrees in place
-            driveToPosition(600, 400, 90, 0.4);
+            //driveToPosition(600, 400, 90, 0.4);
         }
 
         while (opModeIsActive()) {
