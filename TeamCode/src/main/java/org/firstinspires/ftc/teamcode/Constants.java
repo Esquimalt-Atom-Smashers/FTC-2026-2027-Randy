@@ -64,7 +64,7 @@ public final class Constants {
   public static final double IDLE_FLYWHEEL_TARGET_RPM = 0;
 
   // Flywheel PID
-  public static final double flywheelP = 170.0;
+  public static final double flywheelP = 160.0;
   public static final double flywheelI = 0.0;
   public static final double flywheelD = 0.0;
   public static final double flywheelF = 11.3;

@@ -22,6 +22,8 @@ public class Teleop extends OpMode {
     // Make sure your ID's match your configuration
     Robot robot;
 
+    double increment = 0.1;
+
     double kickerTimeoutTimer = 0.0;
 
     @Override
@@ -104,58 +106,57 @@ public class Teleop extends OpMode {
         telemetry.addData("Turret Angle", robot.turret.getPosition());
         robot.odometryTelemerty(getRuntime());
         telemetry.update();
-    }
-}
 
-            /* PID TUNING (CODE FOR LATER)
-
-        double increment = 0.1;
-                // Track previous D-pad states so holding the button doesn't rapidly spam changes
+        // Track previous D-pad states so holding the button doesn't rapidly spam changes
         boolean prevDpadUp = false;
         boolean prevDpadDown = false;
 
 
 
-                // Detect single button presses (rising edge) for D-pad Up and Down
-                boolean dpadUpPressed = gamepad1.dpad_up && !prevDpadUp;
-                boolean dpadDownPressed = gamepad1.dpad_down && !prevDpadDown;
+//        // Detect single button presses (rising edge) for D-pad Up and Down
+//        boolean dpadUpPressed = gamepad1.dpad_up && !prevDpadUp;
+//        boolean dpadDownPressed = gamepad1.dpad_down && !prevDpadDown;
+//
+//        // Update previous states for the next loop iteration
+//        prevDpadUp = gamepad1.dpad_up;
+//        prevDpadDown = gamepad1.dpad_down;
+//
+//        // Determine direction (+1 for up, -1 for down, 0 for neither)
+//        int direction = 0;
+//        if (dpadUpPressed) {
+//            direction = 1;
+//        } else if (dpadDownPressed) {
+//            direction = -1;
+//        }
+//
+//        // Apply changes only when D-pad Up or Down is newly pressed
+//        if (direction != 0) {            // If Left Bumper is pressed, change increment by an order of magnitude (x10 or /10)
+//            if (gamepad1.left_bumper) {
+//                if (direction > 0) {
+//                    increment *= 10.0;
+//                } else {
+//                    increment /= 10.0;
+//                }
+//            } else if (gamepad1.x) {
+//                flywheelP += direction * increment;
+//            } else if (gamepad1.right_bumper) {
+//                robot.setFlywheelTargetRPM(robot.getFlywheelTargetRPM() + increment * direction);
+//            }
+//            // If Y is pressed, change flywheelD values by the increment
+//            else if (gamepad1.y) {
+//                flywheelD += direction * increment;
+//            }
+//            // If B is pressed, change flywheelF values by the increment
+//            else if (gamepad1.b) {
+//                flywheelF += direction * increment;
+//            }
+//
+//            robot.flywheel.setVelocityPIDFCoefficients(flywheelP, 0, flywheelD, flywheelF);
+//        }
 
-                // Update previous states for the next loop iteration
-                prevDpadUp = gamepad1.dpad_up;
-                prevDpadDown = gamepad1.dpad_down;
+    }
+}
 
-                // Determine direction (+1 for up, -1 for down, 0 for neither)
-                int direction = 0;
-                if (dpadUpPressed) {
-                    direction = 1;
-                } else if (dpadDownPressed) {
-                    direction = -1;
-                }
+            //PID TUNING (CODE FOR LATER)
 
-                // Apply changes only when D-pad Up or Down is newly pressed
-                if (direction != 0) {
-                    // If X is pressed, change flywheelP values by the increment
-                    if (gamepad1.x) {
-                        flywheelP += direction * increment;
-                    } else if (gamepad1.right_bumper) {
-                        flywheelTargetVelocityRPM += increment * direction;
-                    }
-                    // If Y is pressed, change flywheelD values by the increment
-                    else if (gamepad1.y) {
-                        flywheelD += direction * increment;
-                    }
-                    // If B is pressed, change flywheelF values by the increment
-                    else if (gamepad1.b) {
-                        flywheelF += direction * increment;
-                    }
-                    // If Left Bumper is pressed, change increment by an order of magnitude (x10 or /10)
-                    else if (gamepad1.left_bumper) {
-                        if (direction > 0) {
-                            increment *= 10.0;
-                        } else {
-                            increment /= 10.0;
-                        }
-                    }
-                    flywheel.setVelocityPIDFCoefficients(flywheelP, 0, flywheelD, flywheelF);
-                }
-             */
+
