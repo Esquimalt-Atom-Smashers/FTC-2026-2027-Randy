@@ -18,6 +18,8 @@ public class MecanumDrive {
 
     Gamepad gamepad;
 
+    private double botHeading;
+
     MecanumDrive(DcMotor frontLeftMotor, DcMotor backLeftMotor,
                  DcMotor frontRightMotor, DcMotor backRightMotor,
                  Gamepad gamepad) {
@@ -62,13 +64,10 @@ public class MecanumDrive {
     }
 
     public void driveFieldCentric(GoBildaPinpointDriver odo, double speedMultiplier, double y, double x, double rx) {
-
-        double botHeading = odo.getPosition().getHeading(AngleUnit.RADIANS);
+        botHeading = odo.getPosition().getHeading(AngleUnit.RADIANS);
        // double turretAngle = (turret.getPosition()/TICKS_PER_REV)*360;
         if (gamepad.options) {
-
             odo.setHeading(0,AngleUnit.RADIANS);
-
         }
 
         // Rotate the translation vector by -heading
@@ -105,6 +104,10 @@ public class MecanumDrive {
         backLeftMotor.setPower(backLeftPower * speedMultiplier);
         frontRightMotor.setPower(frontRightPower * speedMultiplier);
         backRightMotor.setPower(backRightPower * speedMultiplier);
+    }
+
+    public double getBotHeading() {
+        return botHeading;
     }
 }
 

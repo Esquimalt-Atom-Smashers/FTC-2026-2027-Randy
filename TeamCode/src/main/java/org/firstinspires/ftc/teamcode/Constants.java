@@ -18,6 +18,10 @@ public final class Constants {
     CHARGING
   }
 
+  public static final double TURRET_STARTING_POSITION = 0.0;
+
+  public static final double TURRET_RANGE = 90;
+
   // Positon of the blocker while open (unknown units)
   public static final double BLOCKER_OPEN_POSITION = 1.0;
   // Position of the blocker while closed (unknown units)
