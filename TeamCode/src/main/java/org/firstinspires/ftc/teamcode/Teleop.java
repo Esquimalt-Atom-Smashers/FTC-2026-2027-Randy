@@ -59,19 +59,23 @@ public class Teleop extends OpMode {
                 }
            }  else {
                 if (getRuntime() > (kickerTimeoutTimer + KICKER_TIMEOUT_SECONDS)) {
-                    robot.setShooterState(ShooterStates.CHARGING_WITH_KICKER);
+                    robot.setShooterState(ShooterStates.CHARGING);
                 }
             }
 
+            
 
-            if (gamepad1.y)
-            {
-                robot.turret.setPosition(0.5);
-            } else if (gamepad1.b)
-            {
-                robot.turret.setPosition(0.25);
-            } else if (gamepad1.x)
-            {
+            if (gamepad1.y) {
+                robot.turret.setPosition(0.0);
+
+            }
+            if (gamepad1.b) {
+
+                robot.turret.setPosition(1.0);
+
+            }
+            if (gamepad1.x) {
+
                 robot.turret.setPosition(0.0);
             }
         }

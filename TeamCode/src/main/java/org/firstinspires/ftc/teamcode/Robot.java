@@ -71,7 +71,7 @@ public class Robot {
         Pose2D startingPosition = new Pose2D(DistanceUnit.INCH, -12,-62, AngleUnit.RADIANS, 0);
         odo.setPosition(startingPosition);
 
-        turret.scaleRange(0.7, 1.9); // need to actually find the right range
+       // turret.scaleRange(0.7, 1.9); // need to actually find the right range
     }
     public void resetHeading(){
         odo.setHeading(0,AngleUnit.RADIANS);
@@ -110,10 +110,6 @@ public class Robot {
     public void handleShooter() {
         switch (shooterStates) {
             case SHOOTING:
-                flywheel.setVelocity(getFlywheelTargetRPM());
-                kicker.setPower(KICKER_POWER_SHOOTING);
-                transfer.setPower(TRANSFER_IN_POWER);
-            case CHARGING_WITH_KICKER:
                 flywheel.setVelocity(getFlywheelTargetRPM());
                 kicker.setPower(KICKER_POWER_SHOOTING);
                 transfer.setPower(TRANSFER_IN_POWER);

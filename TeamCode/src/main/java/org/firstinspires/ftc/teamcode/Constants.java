@@ -14,7 +14,6 @@ public final class Constants {
     IDLE,
     SHOOTING,
     REVERSING,
-    CHARGING_WITH_KICKER,
     CHARGING
   }
 
