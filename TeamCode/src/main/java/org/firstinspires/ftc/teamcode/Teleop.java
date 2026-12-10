@@ -20,7 +20,9 @@ public class Teleop extends OpMode {
 
     @Override
     public void init() {
+
         robot = new Robot(hardwareMap, telemetry);
+        robot.shooter.aimTurret();
     }
 
     @Override
@@ -30,6 +32,8 @@ public class Teleop extends OpMode {
         //------------------------------------------------------------------------------------------------
         // Controller Input
         //------------------------------------------------------------------------------------------------
+
+
 
         if (gamepad1.options) {
             robot.resetHeading();
@@ -66,23 +70,24 @@ public class Teleop extends OpMode {
             
 
             if (gamepad1.y) {
-                robot.turret.setPosition(0.0);
+//                robot.turret.setPosition(0.0);
+                robot.pollinator.setPosition(POLLONATOR_UP);
 
             }
             if (gamepad1.b) {
 
-                robot.turret.setPosition(1.0);
-
+//                robot.turret.setPosition(1.0);
+                robot.pollinator.setPosition(POLLONATOR_DOWN);
             }
-            if (gamepad1.x) {
-
-                robot.turret.setPosition(0.0);
-            }
+//            if (gamepad1.x) {
+//
+//                robot.turret.setPosition(0.0);
+//            }
         }
 
-        //------------------------------------------------------------------------------------------------
+        //..........................................................................................
         // Update Subsystems
-        //------------------------------------------------------------------------------------------------
+        //------------------------------------------------------------------------------------------
 
         robot.handleIntake();
         robot.handleShooter();
@@ -91,12 +96,11 @@ public class Teleop extends OpMode {
                 gamepad1.right_bumper, //slow mode button
                 -gamepad1.left_stick_y, //fwd
                 gamepad1.left_stick_x,//strafe
-                gamepad1.right_stick_x);//turn
+                gamepad1.right_stick_x*Math.abs(gamepad1.right_stick_x));//turn
 
-        //------------------------------------------------------------------------------------------------
+        //------------------------------------------------------------------------------------------
         // Telemetry
-        //------------------------------------------------------------------------------------------------
-
+        //..........................................................................................
         telemetry.addData("yaw", robot.getRobotHeading());
         telemetry.addData("X offset", robot.odo.getXOffset(DistanceUnit.MM));
         telemetry.addData("Y offset", robot.odo.getYOffset(DistanceUnit.MM));

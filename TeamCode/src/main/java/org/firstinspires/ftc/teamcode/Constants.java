@@ -16,6 +16,8 @@ public final class Constants {
     REVERSING,
     CHARGING
   }
+  public static final double POLLONATOR_DOWN = 0.0;
+  public static final double POLLONATOR_UP = 0.41;
 
   public static final double TURRET_STARTING_POSITION = 0.0;
 

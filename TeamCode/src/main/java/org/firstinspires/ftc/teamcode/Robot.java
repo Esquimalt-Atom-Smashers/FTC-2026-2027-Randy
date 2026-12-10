@@ -25,12 +25,15 @@ public class Robot {
 
     public final MecanumDrive mecanumDrive;
 
+    public final Shooter shooter;
+
     public final DcMotor intake;
 
     public final DcMotor transfer;
     public final DcMotor kicker;
     public final DcMotorEx flywheel;
     public final Servo turret;
+    public final Servo pollinator;
 
     public IntakeStates intakeState = IntakeStates.IDLE;
     public ShooterStates shooterStates = ShooterStates.IDLE;
@@ -38,6 +41,8 @@ public class Robot {
     private double flywheelTargetRPM = DEFAULT_FLYWHEEL_TARGET_RPM;
 
     double oldTime = 0.0;
+
+
 
     Robot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hwMap = hardwareMap;
@@ -49,17 +54,21 @@ public class Robot {
                 hwMap.dcMotor.get("frontRightMotor"),
                 hwMap.dcMotor.get("backRightMotor")
         );
+        turret = hardwareMap.servo.get("turret");
+        shooter = new Shooter(turret);
+
 
 
         intake = hwMap.dcMotor.get("intake");
 
         transfer = hwMap.dcMotor.get("transfer");
         kicker = hwMap.dcMotor.get("kicker");
+        pollinator = hwMap.servo.get("pollinator");
 
         flywheel = (DcMotorEx) hwMap.dcMotor.get("shooter");
         flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
 
-        turret = hardwareMap.servo.get("turret");
+
 
         odo = hwMap.get(GoBildaPinpointDriver.class,"odo");
         odo.setOffsets(-185.0, -120.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
