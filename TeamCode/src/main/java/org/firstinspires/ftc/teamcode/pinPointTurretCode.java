@@ -185,4 +185,23 @@ For support, contact tech@gobilda.com
             }
         }
 
+        /**
+         * Get the angle (In radians) from the robot to the target position.
+         * @param targetPos
+         * @param robotPos
+         * @return
+         */
+        private double getPositionAngleToRobot(Pose2D targetPos, Pose2D robotPos) {
+            // TODO
+        }
+
+        /**
+         * Using the angle (In radians) from the robot to the target position, calculate the angle of the robot
+         * @param angle
+         * @param robotHeading
+         * @return
+         */
+        private double getAngleRelativeToTurret(double angle, double robotHeading) {
+            // TODO
+        }
 }
