@@ -1,20 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import static org.firstinspires.ftc.teamcode.Constants.*;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
-
-import java.util.Locale;
 
 @TeleOp(name = "Teleop")
 public class Teleop extends OpMode {
@@ -22,7 +14,7 @@ public class Teleop extends OpMode {
     // Make sure your ID's match your configuration
     Robot robot;
 
-    double increment = 0.1;
+//    double increment = 0.1;
 
     double kickerTimeoutTimer = 0.0;
 
@@ -47,16 +39,17 @@ public class Teleop extends OpMode {
             robot.fullMotorReverse();
         } else {
             // Intake states
-            if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
+            if (gamepad1.left_trigger >= TRIGGER_THRESHOLD) {
                 robot.setIntakeState(IntakeStates.OUTTAKING);
-            } else if (gamepad1.left_trigger >= TRIGGER_THRESHOLD) {
+            } else if (gamepad1.right_trigger >= TRIGGER_THRESHOLD) {
                 robot.setIntakeState(IntakeStates.INTAKING);
             } else {
                 robot.setIntakeState(IntakeStates.IDLE);
             }
 
             // If the flywheel velocity is at target velocity then turn on kicker and open blocker,
-            // otherwise if it has been more than KICKER_TIMEOUT_SECONDS since the blocker was closed, turn off the kicker (To prevent jamming)
+            // otherwise if it has been more than KICKER_TIMEOUT_SECONDS turn off the kicker
+            //TODO fix this now that no blocker
             if (gamepad1.a) {
                 if (robot.isFlywheelAtVelocity()) {
                     robot.setShooterState(ShooterStates.SHOOTING);
@@ -64,13 +57,12 @@ public class Teleop extends OpMode {
                 } else {
                     robot.setShooterState(ShooterStates.CHARGING);
                 }
-            } else {
+           }  else {
                 if (getRuntime() > (kickerTimeoutTimer + KICKER_TIMEOUT_SECONDS)) {
-                    robot.setShooterState(ShooterStates.CHARGING);
-                } else {
                     robot.setShooterState(ShooterStates.CHARGING_WITH_KICKER);
                 }
             }
+
 
             if (gamepad1.y)
             {
@@ -107,12 +99,12 @@ public class Teleop extends OpMode {
         telemetry.addData("Device Version Number:", robot.odo.getDeviceVersion());
         telemetry.addData("Heading Scalar", robot.odo.getYawScalar());
         telemetry.addData("Turret Angle", robot.turret.getPosition());
-        robot.odometryTelemerty(getRuntime());
+        robot.odometryTelemetry(getRuntime());
         telemetry.update();
 
         // Track previous D-pad states so holding the button doesn't rapidly spam changes
-        boolean prevDpadUp = false;
-        boolean prevDpadDown = false;
+//        boolean prevDpadUp = false;
+//        boolean prevDpadDown = false;
 
 
 

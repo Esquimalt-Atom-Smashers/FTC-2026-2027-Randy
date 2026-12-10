@@ -3,13 +3,9 @@ package org.firstinspires.ftc.teamcode;
 import static org.firstinspires.ftc.teamcode.Constants.*;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -103,12 +99,10 @@ public class Robot {
                 break;
             case OUTTAKING:
                 intake.setPower(OUTTAKING_POWER);
-                transfer.setPower(TRANSFER_OUT_POWER);
                 break;
             case IDLE:
             default:
                 intake.setPower(INTAKE_IDLE_POWER);
-                transfer.setPower(TRANSFER_IDLE_POWER);
                 break;
         }
     }
@@ -143,15 +137,13 @@ public class Robot {
 
     public void updateOdometry() {
         odo.update();
-
     }
 
 
 
-    public void odometryTelemerty(double runtime) {
-        double newTime = runtime;
-        oldTime = newTime;
-        double loopTime = newTime-oldTime;
+    public void odometryTelemetry(double runTime) {
+        oldTime = runTime;
+        double loopTime = runTime-oldTime;
         double frequency = 1/loopTime;
 
         Pose2D pos = odo.getPosition();
@@ -164,11 +156,16 @@ public class Robot {
         telemetry.addData("Pinpoint Frequency", odo.getFrequency()); //prints/gets the current refresh rate of the Pinpoint
 
         telemetry.addData("REV Hub Frequency: ", frequency); //prints the control system refresh rate
+
+        telemetry.addData("Flywheel State: ", shooterStates);
+        telemetry.addData("Flywheel Velocity: ", flywheel.getVelocity());
+        telemetry.addData("Flywheel Target Velocity", getFlywheelTargetRPM());
         telemetry.update();
     }
     public double getRobotHeading() {
         return odo.getPosition().getHeading(AngleUnit.RADIANS);
     }
+
 
     public void setFlywheelTargetRPM(double rpm) {
         flywheelTargetRPM = rpm;
