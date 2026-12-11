@@ -22,12 +22,12 @@ public class Teleop extends OpMode {
     public void init() {
 
         robot = new Robot(hardwareMap, telemetry);
-        robot.shooter.aimTurret();
     }
 
     @Override
     public void loop() {
         robot.updateOdometry();
+        robot.shooter.aimTurret(robot.getRobotHeading());
 
         //------------------------------------------------------------------------------------------------
         // Controller Input

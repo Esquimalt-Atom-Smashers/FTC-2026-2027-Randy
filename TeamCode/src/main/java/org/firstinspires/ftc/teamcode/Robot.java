@@ -44,7 +44,7 @@ public class Robot {
 
 
 
-    Robot(HardwareMap hardwareMap, Telemetry telemetry) {
+    public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hwMap = hardwareMap;
         this.telemetry = telemetry;
 
