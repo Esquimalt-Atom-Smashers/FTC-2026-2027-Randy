@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import static org.firstinspires.ftc.teamcode.Constants.POLLONATOR_UP;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -8,8 +10,10 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.Robot;
 
-    //package org.firstinspires.ftc.teamcode;
+
+//package org.firstinspires.ftc.teamcode;
 
 
 @Autonomous(name = "NoShootAtomAuto")
@@ -20,8 +24,8 @@ import com.qualcomm.robotcore.hardware.Servo;
         DcMotor frontRightMotor;
         DcMotor backRightMotor;
         DcMotor intake;
-
         DcMotorEx shooter;
+        Robot robot;
 
 
 
@@ -37,6 +41,7 @@ import com.qualcomm.robotcore.hardware.Servo;
         public void runOpMode() throws InterruptedException {
             // Declare our motors
             // Make sure your ID's match your configuration
+            robot = new Robot(hardwareMap, telemetry);
 
             frontLeftMotor = hardwareMap.dcMotor.get("frontLeftMotor");
             backLeftMotor = hardwareMap.dcMotor.get("backLeftMotor");
@@ -67,6 +72,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 //        final double flywheelRPMTolerance = 200.0;
 
             waitForStart();
+            robot.shooter.aimTurret(robot.getRobotHeading());
+            robot.pollinator.setPosition(POLLONATOR_UP);
 
             intake.setPower(1.0);
             spinyWheel1.setPower(1.0);
