@@ -25,23 +25,17 @@ import org.firstinspires.ftc.teamcode.Robot;
         DcMotor backRightMotor;
         DcMotor intake;
         DcMotorEx shooter;
-        Robot robot;
-
-
 
 
         DcMotor transfer;
         DcMotor kicker;
-        CRServo spinyWheel1;
-        CRServo spinyWheel2;
-        Servo blocker;
+
 
 
 
         public void runOpMode() throws InterruptedException {
             // Declare our motors
             // Make sure your ID's match your configuration
-            robot = new Robot(hardwareMap, telemetry);
 
             frontLeftMotor = hardwareMap.dcMotor.get("frontLeftMotor");
             backLeftMotor = hardwareMap.dcMotor.get("backLeftMotor");
@@ -49,11 +43,8 @@ import org.firstinspires.ftc.teamcode.Robot;
             backRightMotor = hardwareMap.dcMotor.get("backRightMotor");
             intake = hardwareMap.dcMotor.get("intake");
             shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
-            spinyWheel1 = hardwareMap.crservo.get(" spinyWheel1");
-            spinyWheel2 = hardwareMap.crservo.get(" spinyWheel2");
             transfer = hardwareMap.dcMotor.get("transfer");
             kicker  = hardwareMap.dcMotor.get("kicker");
-            blocker  = hardwareMap.servo.get("blocker");
 
 
             shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
@@ -68,16 +59,9 @@ import org.firstinspires.ftc.teamcode.Robot;
             frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
             backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-//        double flywheelTargetVelocity = 1550.0;
-//        final double flywheelRPMTolerance = 200.0;
-
             waitForStart();
-            robot.shooter.aimTurret(robot.getRobotHeading());
-            robot.pollinator.setPosition(POLLONATOR_UP);
 
             intake.setPower(1.0);
-            spinyWheel1.setPower(1.0);
-            spinyWheel2.setPower(-1.0);
 
 
             turnLeft();
@@ -192,12 +176,10 @@ import org.firstinspires.ftc.teamcode.Robot;
             shooter.setVelocity(1570);
             kicker.setPower(-0.7);
             sleep(1000);
-            blocker.setPosition(1.0);
             transfer.setPower(1.0);
             sleep(9000);
             kicker.setPower(0.0);
             shooter.setVelocity(0);
-            blocker.setPosition(0.6);
             transfer.setPower(0.0);
 
 

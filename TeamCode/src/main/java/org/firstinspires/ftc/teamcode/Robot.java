@@ -171,9 +171,9 @@ public class Robot {
         return odo.getPosition().getHeading(AngleUnit.RADIANS);
     }
 
-    public Pose2D getRobotPosition() {
-        // TODO
-    }
+//    public Pose2D getRobotPosition() {
+//        // TODO
+//    }
     public void setFlywheelTargetRPM(double rpm) {
         flywheelTargetRPM = rpm;
     }

@@ -20,9 +20,8 @@ public class DriveForwardOnly extends LinearOpMode {
     DcMotorEx shooter;
     DcMotor transfer;
     DcMotor kicker;
-    CRServo spinyWheel1;
-    CRServo spinyWheel2;
-    Servo blocker;
+
+
 
 
 
@@ -36,11 +35,8 @@ public class DriveForwardOnly extends LinearOpMode {
         backRightMotor = hardwareMap.dcMotor.get("backRightMotor");
         intake = hardwareMap.dcMotor.get("intake");
         shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
-        spinyWheel1 = hardwareMap.crservo.get(" spinyWheel1");
-        spinyWheel2 = hardwareMap.crservo.get(" spinyWheel2");
         transfer = hardwareMap.dcMotor.get("transfer");
         kicker  = hardwareMap.dcMotor.get("kicker");
-        blocker  = hardwareMap.servo.get("blocker");
 
 
         shooter = (DcMotorEx) hardwareMap.dcMotor.get("shooter");
@@ -55,15 +51,9 @@ public class DriveForwardOnly extends LinearOpMode {
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-//        double flywheelTargetVelocity = 1550.0;
-//        final double flywheelRPMTolerance = 200.0;
-
         waitForStart();
 
         intake.setPower(1.0);
-        spinyWheel1.setPower(1.0);
-        spinyWheel2.setPower(-1.0);
-
         shoot();
         turnLeft();
         haltDriveMotors();
@@ -161,12 +151,12 @@ public class DriveForwardOnly extends LinearOpMode {
         shooter.setVelocity(1570);
         kicker.setPower(-0.7);
         sleep(1000);
-        blocker.setPosition(1.0);
+//        blocker.setPosition(1.0);
         transfer.setPower(-1.0);
         sleep(9000);
         kicker.setPower(0.0);
         shooter.setVelocity(0);
-        blocker.setPosition(0.6);
+//        blocker.setPosition(0.6);
         transfer.setPower(0.0);
 
 
