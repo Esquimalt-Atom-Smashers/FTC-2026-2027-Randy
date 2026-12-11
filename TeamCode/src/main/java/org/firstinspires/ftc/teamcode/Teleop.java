@@ -71,13 +71,13 @@ public class Teleop extends OpMode {
 
             if (gamepad1.y) {
 //                robot.turret.setPosition(0.0);
-                robot.pollinator.setPosition(POLLONATOR_UP);
+                robot.pollinator.setPosition(POLLINATOR_UP);
 
             }
             if (gamepad1.b) {
 
 //                robot.turret.setPosition(1.0);
-                robot.pollinator.setPosition(POLLONATOR_DOWN);
+                robot.pollinator.setPosition(POLLINATOR_DOWN);
             }
 //            if (gamepad1.x) {
 //

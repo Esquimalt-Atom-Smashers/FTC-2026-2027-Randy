@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import static org.firstinspires.ftc.teamcode.Constants.POLLINATOR_UP;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -8,26 +10,33 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.Constants.*;
 import org.firstinspires.ftc.teamcode.Robot;
 
-@Autonomous(name = "NEWPark")
+@Autonomous(name = "NEWParkRed")
 public class ParkAutoNEW extends LinearOpMode {
 
     private static final double TURN_ANGLE_RAD = Math.toRadians(90.0);
-    private static final double ANGLE_TOLERANCE_RAD = Math.toRadians(2.0);
-    private static final double MAX_TURN_POWER = 0.8;
-    private static final double MIN_TURN_POWER = 0.2;
-    private static final double TURN_KP = 0.85;
+    private static final double ANGLE_TOLERANCE_RAD = Math.toRadians(3.0);
+    private static final double MAX_TURN_POWER = 0.65;
+    private static final double MIN_TURN_POWER = 0.12;
+    private static final double TURN_KP = 0.55;
     private static final double TURN_TIMEOUT_SEC = 2.5;
+
+    // Set to -1.0 if positive turn power decreases getRobotHeading() (or vice versa)
+    private static final double TURN_SIGN = 1.0;
 
     private Robot robot;
 
     @Override
     public void runOpMode() throws InterruptedException {
         robot = new Robot(hardwareMap, telemetry);
+        robot.pollinator.setPosition(POLLINATOR_UP);
 
         waitForStart();
+        robot.shooter.aimTurret(robot.getRobotHeading());
+
 
         if (!opModeIsActive()) return;
 
+        robot.pollinator.setPosition(POLLINATOR_UP);
         robot.setIntakeState(IntakeStates.INTAKING);
         updateSubsystems();
 
@@ -37,12 +46,16 @@ public class ParkAutoNEW extends LinearOpMode {
         waitAndUpdate(300);
 
         goLeft();
-        waitAndUpdate(1000);
+        waitAndUpdate(300);
         haltDriveMotors();
-        waitAndUpdate(1000);
+        waitAndUpdate(300);
 
         driveForward();
         waitAndUpdate(1700);
+        goLeft();
+        waitAndUpdate(100);
+        goRight();
+        waitAndUpdate(200);
         haltDriveMotors();
         waitAndUpdate(1200);
 
@@ -69,25 +82,25 @@ public class ParkAutoNEW extends LinearOpMode {
         goLeft();
         waitAndUpdate(1000);
         haltDriveMotors();
-        waitAndUpdate(1000);
+        waitAndUpdate(100);
 
         driveForward();
         waitAndUpdate(1400);
         haltDriveMotors();
-        waitAndUpdate(1200);
+        waitAndUpdate(200);
 
         goRight();
         waitAndUpdate(1800);
         haltDriveMotors();
-        waitAndUpdate(1500);
+        waitAndUpdate(100);
 
         driveForward();
         waitAndUpdate(700);
         haltDriveMotors();
-        waitAndUpdate(1200);
+        waitAndUpdate(200);
 
         goRight();
-        waitAndUpdate(300);
+        waitAndUpdate(500);
         haltDriveMotors();
 
         robot.setIntakeState(IntakeStates.IDLE);
@@ -97,6 +110,7 @@ public class ParkAutoNEW extends LinearOpMode {
 
     private void updateSubsystems() {
         robot.updateOdometry();
+        robot.pollinator.setPosition(POLLINATOR_UP);
         robot.handleIntake();
         robot.handleShooter();
         telemetry.update();
@@ -123,47 +137,45 @@ public class ParkAutoNEW extends LinearOpMode {
     }
 
     private void turnLeft() throws InterruptedException {
-        // Adjust sign (+TURN_ANGLE_DEG vs -TURN_ANGLE_DEG) if your heading increases clockwise
-        turnByAngle(TURN_ANGLE_RAD);
-    }
-
-    private void turnRight() throws InterruptedException {
-        // Adjust sign (-TURN_ANGLE_DEG vs +TURN_ANGLE_DEG) if your heading increases clockwise
         turnByAngle(-TURN_ANGLE_RAD);
     }
 
-    private void turnByAngle(double deltaAngleDeg) throws InterruptedException {
+    private void turnRight() throws InterruptedException {
+        turnByAngle(TURN_ANGLE_RAD);
+    }
+
+    private void turnByAngle(double deltaAngleRad) throws InterruptedException {
         updateSubsystems();
-        double targetHeading = normalizeAngle(robot.getRobotHeading() + deltaAngleDeg);
+        double targetHeading = normalizeAngleRad(robot.getRobotHeading() + deltaAngleRad);
         ElapsedTime timer = new ElapsedTime();
 
         while (opModeIsActive() && timer.seconds() < TURN_TIMEOUT_SEC) {
             updateSubsystems();
             double currentHeading = robot.getRobotHeading();
-            double error = normalizeAngle(targetHeading - currentHeading);
+            double error = normalizeAngleRad(targetHeading - currentHeading);
 
             if (Math.abs(error) <= ANGLE_TOLERANCE_RAD) {
                 break;
             }
 
             double turnPower = Range.clip(Math.abs(error) * TURN_KP, MIN_TURN_POWER, MAX_TURN_POWER);
-            // Positive error = turn left (CCW); flip sign on turnPower if your turn axis is inverted
-            double signedTurn = (error > 0) ? turnPower : -turnPower;
+            double signedTurn = TURN_SIGN * ((error > 0) ? turnPower : -turnPower);
 
             robot.mecanumDrive.driveRobotCentric(0.0, 0.0, signedTurn);
-            telemetry.addData("Target Heading", targetHeading);
-            telemetry.addData("Current Heading", currentHeading);
-            telemetry.addData("Heading Error", error);
+            telemetry.addData("Target Heading (rad)", targetHeading);
+            telemetry.addData("Current Heading (rad)", currentHeading);
+            telemetry.addData("Heading Error (rad)", error);
+            telemetry.update();
             sleep(20);
         }
 
         haltDriveMotors();
     }
 
-    private double normalizeAngle(double angleDeg) {
-        while (angleDeg > 180.0) angleDeg -= 360.0;
-        while (angleDeg < -180.0) angleDeg += 360.0;
-        return angleDeg;
+    private double normalizeAngleRad(double angleRad) {
+        while (angleRad > Math.PI) angleRad -= 2.0 * Math.PI;
+        while (angleRad < -Math.PI) angleRad += 2.0 * Math.PI;
+        return angleRad;
     }
 
     private void goLeft() {
@@ -179,7 +191,7 @@ public class ParkAutoNEW extends LinearOpMode {
         waitAndUpdate(1000);
 
         robot.setShooterState(ShooterStates.SHOOTING);
-        waitAndUpdate(7000);
+        waitAndUpdate(2000);
 
         robot.setShooterState(ShooterStates.IDLE);
         updateSubsystems();
