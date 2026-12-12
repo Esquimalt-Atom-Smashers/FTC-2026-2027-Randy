@@ -10,14 +10,14 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.Constants.*;
 import org.firstinspires.ftc.teamcode.Robot;
 
-@Autonomous(name = "NEWParkRed")
+@Autonomous(name = "Don'tUseThis")
 public class ParkAutoNEW extends LinearOpMode {
 
     private static final double TURN_ANGLE_RAD = Math.toRadians(90.0);
     private static final double ANGLE_TOLERANCE_RAD = Math.toRadians(3.0);
     private static final double MAX_TURN_POWER = 0.65;
     private static final double MIN_TURN_POWER = 0.12;
-    private static final double TURN_KP = 0.55;
+    private static final double TURN_KP = 0.25;
     private static final double TURN_TIMEOUT_SEC = 2.5;
 
     // Set to -1.0 if positive turn power decreases getRobotHeading() (or vice versa)
@@ -41,30 +41,30 @@ public class ParkAutoNEW extends LinearOpMode {
         updateSubsystems();
 
         shoot();
-        turnLeft();
+        turnRight();
         haltDriveMotors();
         waitAndUpdate(300);
 
-        goLeft();
+        goRight();
         waitAndUpdate(300);
         haltDriveMotors();
         waitAndUpdate(300);
 
         driveForward();
         waitAndUpdate(1700);
-        goLeft();
-        waitAndUpdate(100);
         goRight();
+        waitAndUpdate(100);
+        goLeft();
         waitAndUpdate(200);
         haltDriveMotors();
-        waitAndUpdate(1200);
+        waitAndUpdate(100);
 
         driveBackward();
         waitAndUpdate(770);
         haltDriveMotors();
-        waitAndUpdate(1000);
+        waitAndUpdate(100);
 
-        turnRight();
+        turnLeft();
         haltDriveMotors();
         waitAndUpdate(300);
 
@@ -75,11 +75,11 @@ public class ParkAutoNEW extends LinearOpMode {
 
         shoot();
 
-        turnLeft();
+        turnRight();
         haltDriveMotors();
         waitAndUpdate(1000);
 
-        goLeft();
+        goRight();
         waitAndUpdate(1000);
         haltDriveMotors();
         waitAndUpdate(100);
@@ -89,7 +89,7 @@ public class ParkAutoNEW extends LinearOpMode {
         haltDriveMotors();
         waitAndUpdate(200);
 
-        goRight();
+        goLeft();
         waitAndUpdate(1800);
         haltDriveMotors();
         waitAndUpdate(100);
@@ -99,8 +99,8 @@ public class ParkAutoNEW extends LinearOpMode {
         haltDriveMotors();
         waitAndUpdate(200);
 
-        goRight();
-        waitAndUpdate(500);
+        goLeft();
+        waitAndUpdate(600);
         haltDriveMotors();
 
         robot.setIntakeState(IntakeStates.IDLE);
