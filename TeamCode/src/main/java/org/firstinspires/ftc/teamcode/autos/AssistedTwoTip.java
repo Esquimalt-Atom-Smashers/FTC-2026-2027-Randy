@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.Constants.IntakeStates;
 import org.firstinspires.ftc.teamcode.Constants.ShooterStates;
 import org.firstinspires.ftc.teamcode.Robot;
+@Autonomous()
 public class AssistedTwoTip extends LinearOpMode{
 
     private static final double TURN_ANGLE_RAD = Math.toRadians(90.0);
@@ -42,97 +43,83 @@ public class AssistedTwoTip extends LinearOpMode{
 
 
 
-        driveForward();
-        waitAndUpdate(2200);
-        haltDriveMotors();
-        waitAndUpdate(200);
 
-        turnLeft();
-        turnLeft();
-        haltDriveMotors();
-        waitAndUpdate(300);
-
-        goLeft();
-        waitAndUpdate(650);
-        haltDriveMotors();
-        waitAndUpdate(100);
-
-        driveBackward();
-        waitAndUpdate(400);
-        haltDriveMotors();
-        waitAndUpdate(200);
-
+        waitAndUpdate(16000);
         shoot();
 
+//        driveForward();
+//        waitAndUpdate(400);
+//        haltDriveMotors();
+//        waitAndUpdate(200);
+//
+//        turnRight();
+//        haltDriveMotors();
+//        waitAndUpdate(100);
+//
+//        driveForward();
+//        waitAndUpdate(200);
+//        haltDriveMotors();
+//        waitAndUpdate(200);
+//
+//        turnRight();
+//        haltDriveMotors();
+//        waitAndUpdate(100);
+//
+//
+//        robot.pollinator.setPosition(POLLINATOR_DOWN);
+//
+//        driveForward();
+//        waitAndUpdate(320);
+//        haltDriveMotors();
+//        waitAndUpdate(200);
+//
+//        goLeft();
+//        waitAndUpdate(50);
+//        goRight();
+//        waitAndUpdate(50);
+//        haltDriveMotors();
+//        waitAndUpdate(120);
+//
+//        goRight();
+//        waitAndUpdate(400);
+//        haltDriveMotors();
+//        waitAndUpdate(100);
+//
+//        turnLeft();
+//        turnLeft();
+//        haltDriveMotors();
+//        waitAndUpdate(1000);
+//
+//        driveBackward();
+//        waitAndUpdate(200);
+//        haltDriveMotors();
+//        waitAndUpdate(200);
+//
+//        robot.pollinator.setPosition(POLLINATOR_UP);
+//
+
+
         driveForward();
-        waitAndUpdate(400);
-        haltDriveMotors();
-        waitAndUpdate(200);
-
-        turnRight();
-        haltDriveMotors();
-        waitAndUpdate(100);
-
-        driveForward();
-        waitAndUpdate(200);
-        haltDriveMotors();
-        waitAndUpdate(200);
-
-        turnRight();
-        haltDriveMotors();
-        waitAndUpdate(100);
-
-
-        robot.pollinator.setPosition(POLLINATOR_DOWN);
-
-        driveForward();
-        waitAndUpdate(320);
-        haltDriveMotors();
-        waitAndUpdate(200);
-
-        goLeft();
-        waitAndUpdate(50);
-        goRight();
-        waitAndUpdate(50);
-        haltDriveMotors();
-        waitAndUpdate(120);
-
-        goLeft();
-        waitAndUpdate(400);
+        waitAndUpdate(250);
         haltDriveMotors();
         waitAndUpdate(100);
 
         turnLeft();
-        turnLeft();
-        haltDriveMotors();
-        waitAndUpdate(1000);
+
+        waitAndUpdate(2000);
 
         driveBackward();
-        waitAndUpdate(200);
-        haltDriveMotors();
-        waitAndUpdate(200);
-
-        robot.pollinator.setPosition(POLLINATOR_UP);
-
-        shoot();
-
-        driveForward();
-        waitAndUpdate(400);
-        haltDriveMotors();
-        waitAndUpdate(100);
-
-        goRight();
         waitAndUpdate(1500);
         haltDriveMotors();
         waitAndUpdate(100);
 
-        driveForward();
-        waitAndUpdate(150);
+        goRight();
+        waitAndUpdate(300);
         haltDriveMotors();
         waitAndUpdate(100);
 
-        goRight();
-        waitAndUpdate(200);
+        driveBackward();
+        waitAndUpdate(300);
         haltDriveMotors();
         waitAndUpdate(100);
 
