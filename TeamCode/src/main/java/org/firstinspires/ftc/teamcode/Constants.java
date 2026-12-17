@@ -65,10 +65,10 @@ public final class Constants {
   public static final double IDLE_FLYWHEEL_TARGET_RPM = 0;
 
   // Flywheel PID
-  public static final double flywheelP = 160.0;
-  public static final double flywheelI = 0.0;
-  public static final double flywheelD = 0.0;
-  public static final double flywheelF = 11.3;
+  public static double flywheelP = 160.0;
+  public static double flywheelI = 0.0;
+  public static double flywheelD = 0.0;
+  public static double flywheelF = 11.3;
 
   // Slow mode drive speed multiplier
   public static final double SLOW_MODE_DRIVE_SPEED = 0.4;

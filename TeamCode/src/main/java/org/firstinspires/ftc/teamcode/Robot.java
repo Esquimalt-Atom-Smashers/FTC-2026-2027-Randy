@@ -2,20 +2,25 @@ package org.firstinspires.ftc.teamcode;
 
 import static org.firstinspires.ftc.teamcode.Constants.*;
 
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
-
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import java.util.Locale;
-
+@Config
 public class Robot {
     HardwareMap hwMap;
     Telemetry telemetry;
@@ -23,11 +28,12 @@ public class Robot {
 
     public final GoBildaPinpointDriver odo;
 
-    public final MecanumDrive mecanumDrive;
+    public final VanillaMECHAATOM mecanumDrive;
 
     public final Shooter shooter;
 
     public final DcMotor intake;
+    private VoltageSensor ExpansionHub2_VoltageSensor;
 
     public final DcMotor transfer;
     public final DcMotor kicker;
@@ -41,14 +47,26 @@ public class Robot {
     private double flywheelTargetRPM = DEFAULT_FLYWHEEL_TARGET_RPM;
 
     double oldTime = 0.0;
+    private double cachedVoltage;
+    private ElapsedTime voltageTimer;
 
 
+    public static class Params {
+        public double additionalFirePower = 0.0;
+        public double kS = 0.07;
+        public double kV = 0.000165;
+        public double nominalVoltage = 13.0;
 
+        public double P = 0.007;
+        public double I = 0;
+        public double D = 0.0000001;
+    }
+    public static Params PARAMS = new Params();
     public Robot(HardwareMap hardwareMap, Telemetry telemetry) {
         this.hwMap = hardwareMap;
         this.telemetry = telemetry;
 
-        mecanumDrive = new MecanumDrive(
+        mecanumDrive = new VanillaMECHAATOM(
                 hwMap.dcMotor.get("frontLeftMotor"),
                 hwMap.dcMotor.get("backLeftMotor"),
                 hwMap.dcMotor.get("frontRightMotor"),
@@ -57,8 +75,10 @@ public class Robot {
         turret = hardwareMap.servo.get("turret");
         shooter = new Shooter(turret);
 
+        ExpansionHub2_VoltageSensor = hardwareMap.get(VoltageSensor.class, "Expansion Hub 2");
 
-
+        voltageTimer = new ElapsedTime();
+        voltageTimer.reset();
         intake = hwMap.dcMotor.get("intake");
 
         transfer = hwMap.dcMotor.get("transfer");
@@ -66,9 +86,6 @@ public class Robot {
         pollinator = hwMap.servo.get("pollinator");
 
         flywheel = (DcMotorEx) hwMap.dcMotor.get("shooter");
-        flywheel.setVelocityPIDFCoefficients(flywheelP, flywheelI, flywheelD, flywheelF);
-
-
 
         odo = hwMap.get(GoBildaPinpointDriver.class,"odo");
         odo.setOffsets(-185.0, -120.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
@@ -119,12 +136,12 @@ public class Robot {
     public void handleShooter() {
         switch (shooterStates) {
             case SHOOTING:
-                flywheel.setVelocity(getFlywheelTargetRPM());
+                flywheel.setPower(flywheelFeedForward(getFlywheelTargetRPM(), true) + flywheelCustomPID(getFlywheelTargetRPM()));
                 kicker.setPower(KICKER_POWER_SHOOTING);
                 transfer.setPower(TRANSFER_IN_POWER);
                 break;
             case CHARGING:
-                flywheel.setVelocity(getFlywheelTargetRPM());
+                flywheel.setPower(flywheelFeedForward(getFlywheelTargetRPM(), false) + flywheelCustomPID(getFlywheelTargetRPM()));
                 kicker.setPower(KICKER_POWER_IDLE);
                 transfer.setPower(TRANSFER_IN_POWER);
                 break;
@@ -135,7 +152,7 @@ public class Robot {
             case IDLE:
             default:
                 kicker.setPower(KICKER_POWER_IDLE);
-                flywheel.setVelocity(IDLE_FLYWHEEL_TARGET_RPM);
+                flywheel.setPower(flywheelFeedForward(IDLE_FLYWHEEL_TARGET_RPM, false) + flywheelCustomPID(IDLE_FLYWHEEL_TARGET_RPM));
                 break;
         }
     }
@@ -184,5 +201,25 @@ public class Robot {
 
     public boolean isFlywheelAtVelocity() {
         return Math.abs(flywheel.getVelocity() - flywheelTargetRPM) <= FLYWHEEL_RPM_TOLERANCE;
+    }
+
+    public double flywheelCustomPID(double targetVelocity) {
+        double pid = Range.clip((targetVelocity - flywheel.getVelocity()) * PARAMS.P, -1, 1);
+        return pid;
+    }
+
+    public double flywheelFeedForward(double targetVelocity, boolean isFeeding) {
+        double ff =
+                PARAMS.kS * Math.signum(targetVelocity) +
+                        PARAMS.kV * targetVelocity +
+                        (isFeeding? PARAMS.additionalFirePower: 0);
+
+        if(voltageTimer.milliseconds() > 100){
+            cachedVoltage = ExpansionHub2_VoltageSensor.getVoltage();
+            voltageTimer.reset();
+        }
+
+
+        return ff * (PARAMS.nominalVoltage / cachedVoltage);
     }
 }

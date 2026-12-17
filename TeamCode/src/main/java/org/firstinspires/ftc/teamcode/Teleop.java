@@ -14,7 +14,7 @@ public class Teleop extends OpMode {
     // Make sure your ID's match your configuration
     Robot robot;
 
-//    double increment = 0.1;
+    double increment = 0.1;
 
     double kickerTimeoutTimer = 0.0;
 
@@ -113,9 +113,9 @@ public class Teleop extends OpMode {
         // Track previous D-pad states so holding the button doesn't rapidly spam changes
 //        boolean prevDpadUp = false;
 //        boolean prevDpadDown = false;
-
-
-
+//
+//
+//
 //        // Detect single button presses (rising edge) for D-pad Up and Down
 //        boolean dpadUpPressed = gamepad1.dpad_up && !prevDpadUp;
 //        boolean dpadDownPressed = gamepad1.dpad_down && !prevDpadDown;
